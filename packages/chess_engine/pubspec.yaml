@@ -1,0 +1,10 @@
+name: chess_engine
+description: Pure Dart chess rules engine (move generation, check, mate, draws, SAN).
+version: 0.0.1
+publish_to: none
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+
+dev_dependencies:
+  test: ^1.25.0
