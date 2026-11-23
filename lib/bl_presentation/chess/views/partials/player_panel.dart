@@ -34,6 +34,8 @@ class PlayerPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = Theme.of(context).extension<MphPalette>()!;
+    final scheme = Theme.of(context).colorScheme;
     final isWhite = color == PieceColor.white;
     final low = timed && seconds <= 30;
 
@@ -41,10 +43,10 @@ class PlayerPanel extends StatelessWidget {
       duration: const Duration(milliseconds: 200),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: palette.surface,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: active ? MphColors.green : const Color(0xFFDDE5F0),
+          color: active ? palette.green : palette.outline,
           width: active ? 2 : 1,
         ),
       ),
@@ -55,8 +57,8 @@ class PlayerPanel extends StatelessWidget {
             height: 34,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: isWhite ? Colors.white : MphColors.ink,
-              border: Border.all(color: MphColors.ink, width: 2),
+              color: isWhite ? palette.cream : palette.navy,
+              border: Border.all(color: palette.navy, width: 2),
             ),
           ),
           const SizedBox(width: 10),
@@ -93,8 +95,8 @@ class PlayerPanel extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
                 color: low
-                    ? MphColors.red
-                    : (active ? MphColors.navy : const Color(0xFFE8EDF5)),
+                    ? palette.red
+                    : (active ? palette.navy : palette.surfaceHigh),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
@@ -103,7 +105,9 @@ class PlayerPanel extends StatelessWidget {
                   fontFeatures: const [FontFeature.tabularFigures()],
                   fontWeight: FontWeight.w800,
                   fontSize: 18,
-                  color: (low || active) ? Colors.white : MphColors.ink,
+                  color: (low || active)
+                      ? palette.cream
+                      : scheme.onSurface,
                 ),
               ),
             ),

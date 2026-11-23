@@ -55,6 +55,7 @@ class PieceGlyph extends StatelessWidget {
   }
 
   Widget _unicodeFallback(double size) {
+    final palette = Theme.of(context).extension<MphPalette>()!;
     final white = piece.color == PieceColor.white;
     // \uFE0E forces text presentation (avoids the emoji pawn on Android/iOS).
     final text = '${glyphFor(piece.type)}\uFE0E';
@@ -70,12 +71,16 @@ class PieceGlyph extends StatelessWidget {
               ..style = PaintingStyle.stroke
               ..strokeWidth = size * 0.07
               ..strokeJoin = StrokeJoin.round
-              ..color = white ? MphColors.ink : const Color(0x8CFFFFFF),
+              ..color = white
+                  ? palette.navy
+                  : palette.cream.withValues(alpha: .55),
           ),
         ),
         Text(
           text,
-          style: base.copyWith(color: white ? Colors.white : MphColors.ink),
+          style: base.copyWith(
+            color: white ? palette.cream : palette.navy,
+          ),
         ),
       ],
     );

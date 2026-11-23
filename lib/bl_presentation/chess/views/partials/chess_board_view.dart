@@ -21,6 +21,7 @@ class ChessBoardView extends StatelessWidget {
   Widget build(BuildContext context) {
     final pos = state.position;
     final checkSq = pos.inCheck(pos.turn) ? pos.kingSquare(pos.turn) : null;
+    final palette = Theme.of(context).extension<MphPalette>()!;
 
     return LayoutBuilder(
       builder: (context, c) {
@@ -37,7 +38,7 @@ class ChessBoardView extends StatelessWidget {
                   Row(
                     children: [
                       for (var col = 0; col < 8; col++)
-                        _square(r, col, cell, checkSq),
+                        _square(r, col, cell, checkSq, palette),
                     ],
                   ),
               ],
@@ -48,7 +49,13 @@ class ChessBoardView extends StatelessWidget {
     );
   }
 
-  Widget _square(int r, int c, double cell, int? checkSq) {
+  Widget _square(
+    int r,
+    int c,
+    double cell,
+    int? checkSq,
+    MphPalette palette,
+  ) {
     final sq = r * 8 + c;
     final dark = (r + c).isOdd;
     final piece = state.position.board[sq];
@@ -56,7 +63,7 @@ class ChessBoardView extends StatelessWidget {
     final isLast = last != null && (last.from == sq || last.to == sq);
     final isSelected = state.selected == sq;
     final isTarget = state.legalMoves.any((m) => m.to == sq);
-    final labelColor = dark ? MphColors.boardLight : MphColors.boardDark;
+    final labelColor = dark ? palette.boardLight : palette.boardDark;
     final labelStyle = TextStyle(
       fontSize: cell * 0.18,
       fontWeight: FontWeight.w700,
@@ -74,16 +81,16 @@ class ChessBoardView extends StatelessWidget {
           children: [
             Positioned.fill(
               child: ColoredBox(
-                color: dark ? MphColors.boardDark : MphColors.boardLight,
+                color: dark ? palette.boardDark : palette.boardLight,
               ),
             ),
             if (isLast)
-              const Positioned.fill(
-                child: ColoredBox(color: MphColors.lastMove),
+              Positioned.fill(
+                child: ColoredBox(color: palette.red.withValues(alpha: .40)),
               ),
             if (isSelected)
-              const Positioned.fill(
-                child: ColoredBox(color: MphColors.selected),
+              Positioned.fill(
+                child: ColoredBox(color: palette.green.withValues(alpha: .60)),
               ),
             if (sq == checkSq)
               Positioned.fill(
@@ -91,8 +98,8 @@ class ChessBoardView extends StatelessWidget {
                   decoration: BoxDecoration(
                     gradient: RadialGradient(
                       colors: [
-                        MphColors.checkGlow,
-                        MphColors.checkGlow.withAlpha(0),
+                        palette.red.withValues(alpha: .80),
+                        palette.red.withValues(alpha: 0),
                       ],
                     ),
                   ),
@@ -123,7 +130,7 @@ class ChessBoardView extends StatelessWidget {
                 height: cell * 0.28,
                 decoration: const BoxDecoration(
                   shape: BoxShape.circle,
-                  color: MphColors.moveHint,
+                  color: palette.green.withValues(alpha: .67),
                 ),
               ),
             if (isTarget && piece != null)
@@ -131,7 +138,7 @@ class ChessBoardView extends StatelessWidget {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     border: Border.all(
-                      color: MphColors.moveHint,
+                      color: palette.green.withValues(alpha: .67),
                       width: cell * 0.07,
                     ),
                   ),
