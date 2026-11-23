@@ -15,10 +15,18 @@ class ProfileScreen extends ConsumerWidget {
     final games = ref.watch(recentGamesProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Profile')),
+      appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_rounded),
+          onPressed: () => Navigator.of(context).maybePop(),
+        ),
+        title: const Text('Profile'),
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          const BlanketStrip(height: 6),
+          const SizedBox(height: 12),
           profile.when(
             loading: () => const Center(
               child: Padding(
@@ -33,14 +41,14 @@ class ProfileScreen extends ConsumerWidget {
           Wrap(
             spacing: 8,
             children: [
-              ChoiceChip(
-                label: const Text('English'),
+              BlanketChoiceChip(
+                label: 'English',
                 selected: ref.watch(localeProvider) == const Locale('en'),
                 onSelected: (_) => ref.read(localeProvider.notifier).state =
                     const Locale('en'),
               ),
-              ChoiceChip(
-                label: const Text('Sesotho'),
+              BlanketChoiceChip(
+                label: 'Sesotho',
                 selected: ref.watch(localeProvider) == const Locale('st'),
                 onSelected: (_) => ref.read(localeProvider.notifier).state =
                     const Locale('st'),
@@ -85,21 +93,22 @@ class _ProfileHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final palette = Theme.of(context).extension<MphPalette>()!;
+    final scheme = Theme.of(context).colorScheme;
+    return MphCard(
       padding: const EdgeInsets.all(16),
-      decoration: mphCardDecoration(),
       child: Column(
         children: [
           Row(
             children: [
-              const CircleAvatar(
+              CircleAvatar(
                 radius: 32,
-                backgroundColor: MphColors.navy,
+                backgroundColor: palette.navy,
                 child: ClipOval(
                   child: MokorotloHat(
                     size: 54,
-                    primary: MphColors.cream,
-                    accent: MphColors.ochre,
+                    primary: palette.cream,
+                    accent: palette.ochre,
                   ),
                 ),
               ),
@@ -118,7 +127,10 @@ class _ProfileHeader extends StatelessWidget {
                     Text('@${profile.username} · ${profile.country}'),
                     Text(
                       profile.playerNumber,
-                      style: const TextStyle(color: Colors.grey, fontSize: 12),
+                      style: TextStyle(
+                        color: scheme.onSurface.withValues(alpha: .72),
+                        fontSize: 12,
+                      ),
                     ),
                   ],
                 ),
@@ -127,10 +139,10 @@ class _ProfileHeader extends StatelessWidget {
                 children: [
                   Text(
                     '${profile.rating}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 26,
                       fontWeight: FontWeight.w900,
-                      color: MphColors.green,
+                      color: palette.green,
                     ),
                   ),
                   const Text('Rating', style: TextStyle(fontSize: 12)),
@@ -141,10 +153,14 @@ class _ProfileHeader extends StatelessWidget {
           const SizedBox(height: 16),
           Row(
             children: [
-              _stat('Played', profile.gamesPlayed, MphColors.navy),
-              _stat('Won', profile.wins, MphColors.green),
-              _stat('Lost', profile.losses, MphColors.red),
-              _stat('Drawn', profile.draws, Colors.grey.shade700),
+              _stat('Played', profile.gamesPlayed, palette.navy),
+              _stat('Won', profile.wins, palette.green),
+              _stat('Lost', profile.losses, palette.red),
+              _stat(
+                'Drawn',
+                profile.draws,
+                scheme.onSurface.withValues(alpha: .72),
+              ),
             ],
           ),
           const SizedBox(height: 12),
@@ -154,10 +170,10 @@ class _ProfileHeader extends StatelessWidget {
             children: [
               for (final badge in profile.badges)
                 Chip(
-                  avatar: const Icon(
+                  avatar: Icon(
                     Icons.military_tech,
                     size: 16,
-                    color: MphColors.red,
+                    color: palette.red,
                   ),
                   label: Text(badge, style: const TextStyle(fontSize: 12)),
                   visualDensity: VisualDensity.compact,
@@ -192,14 +208,10 @@ class _GameTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = Theme.of(context).extension<MphPalette>()!;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: Container(
-        decoration: BoxDecoration(
-          color: MphColors.surface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFDDE5F0)),
-        ),
+      child: MphCard(
         padding: const EdgeInsets.all(12),
         child: Row(
           children: [
@@ -222,13 +234,13 @@ class _GameTile extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
-                color: MphColors.navy,
+                color: palette.navy,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
                 game.result,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: palette.cream,
                   fontWeight: FontWeight.w800,
                 ),
               ),

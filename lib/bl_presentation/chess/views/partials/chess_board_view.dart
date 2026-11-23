@@ -49,13 +49,7 @@ class ChessBoardView extends StatelessWidget {
     );
   }
 
-  Widget _square(
-    int r,
-    int c,
-    double cell,
-    int? checkSq,
-    MphPalette palette,
-  ) {
+  Widget _square(int r, int c, double cell, int? checkSq, MphPalette palette) {
     final sq = r * 8 + c;
     final dark = (r + c).isOdd;
     final piece = state.position.board[sq];
@@ -86,11 +80,11 @@ class ChessBoardView extends StatelessWidget {
             ),
             if (isLast)
               Positioned.fill(
-                child: ColoredBox(color: palette.red.withValues(alpha: .40)),
+                child: ColoredBox(color: palette.ochre.withValues(alpha: .28)),
               ),
             if (isSelected)
               Positioned.fill(
-                child: ColoredBox(color: palette.green.withValues(alpha: .60)),
+                child: ColoredBox(color: palette.green.withValues(alpha: .28)),
               ),
             if (sq == checkSq)
               Positioned.fill(
@@ -128,9 +122,9 @@ class ChessBoardView extends StatelessWidget {
               Container(
                 width: cell * 0.28,
                 height: cell * 0.28,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: palette.green.withValues(alpha: .67),
+                  color: palette.green.withValues(alpha: .48),
                 ),
               ),
             if (isTarget && piece != null)
@@ -138,7 +132,7 @@ class ChessBoardView extends StatelessWidget {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     border: Border.all(
-                      color: palette.green.withValues(alpha: .67),
+                      color: palette.green.withValues(alpha: .48),
                       width: cell * 0.07,
                     ),
                   ),

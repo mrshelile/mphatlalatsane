@@ -36,32 +36,39 @@ class _BlanketButtonState extends State<BlanketButton> {
   Widget build(BuildContext context) {
     final palette = Theme.of(context).extension<MphPalette>()!;
     final disabled = widget.onPressed == null || widget.loading;
-    final heritage = widget.variant == BlanketButtonVariant.heritage;
-    final foreground = heritage
-        ? const Color(0xFF0B1A33)
+    final foreground = widget.variant == BlanketButtonVariant.heritage
+        ? palette.navy
         : widget.variant == BlanketButtonVariant.secondary
-            ? Theme.of(context).colorScheme.onSurface
-            : const Color(0xFFFFFFFF);
+        ? Theme.of(context).colorScheme.onSurface
+        : const Color(0xFFFFFFFF);
 
+    final fillColor = widget.variant == BlanketButtonVariant.secondary
+        ? palette.surfaceHigh
+        : null;
+    final gradient = switch (widget.variant) {
+      BlanketButtonVariant.primary => BlanketGradients.primary,
+      BlanketButtonVariant.heritage => LinearGradient(
+        begin: Alignment.centerLeft,
+        end: Alignment.centerRight,
+        colors: [palette.cream, palette.ochre],
+      ),
+      BlanketButtonVariant.secondary => null,
+    };
     final decoration = BoxDecoration(
-      gradient: widget.variant == BlanketButtonVariant.secondary
-          ? null
-          : widget.variant == BlanketButtonVariant.primary
-              ? BlanketGradients.primary
-              : BlanketGradients.heritage,
-      color: widget.variant == BlanketButtonVariant.secondary
-          ? palette.surfaceHigh
-          : null,
+      color: fillColor,
+      gradient: gradient,
       borderRadius: BorderRadius.circular(14),
-      border: widget.variant == BlanketButtonVariant.secondary
-          ? Border.all(color: palette.outline)
-          : null,
+      border: Border.all(
+        color: widget.variant == BlanketButtonVariant.secondary
+            ? palette.outline
+            : Colors.transparent,
+      ),
       boxShadow: widget.variant == BlanketButtonVariant.primary
           ? [
               BoxShadow(
-                color: palette.green.withValues(alpha: .35),
-                blurRadius: 16,
-                offset: const Offset(0, 6),
+                color: palette.green.withValues(alpha: .18),
+                blurRadius: 10,
+                offset: const Offset(0, 3),
               ),
             ]
           : null,
@@ -71,10 +78,7 @@ class _BlanketButtonState extends State<BlanketButton> {
         ? SizedBox(
             width: 20,
             height: 20,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              color: foreground,
-            ),
+            child: CircularProgressIndicator(strokeWidth: 2, color: foreground),
           )
         : Row(
             mainAxisSize: widget.expand ? MainAxisSize.max : MainAxisSize.min,
@@ -110,34 +114,40 @@ class _BlanketButtonState extends State<BlanketButton> {
           child: Stack(
             fit: StackFit.passthrough,
             children: [
-              Positioned.fill(
-                child:
-                    CustomPaint(painter: _DiamondMotifPainter(palette.cream)),
-              ),
-              Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                child: Container(
-                  height: 2,
-                  color: palette.cream,
+              if (widget.variant != BlanketButtonVariant.secondary)
+                const Positioned(
+                  top: 0,
+                  bottom: 0,
+                  left: 0,
+                  child: _HeritageEdge(),
                 ),
-              ),
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                child: Container(
-                  height: 1,
-                  color: palette.ochre,
+              if (widget.variant != BlanketButtonVariant.secondary)
+                const Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: _HeritagePinstripe(),
                 ),
-              ),
+              if (widget.variant != BlanketButtonVariant.secondary)
+                Positioned(
+                  right: 14,
+                  top: 0,
+                  bottom: 0,
+                  child: Center(
+                    child: CustomPaint(
+                      size: const Size.square(19),
+                      painter: _HeritageShieldPainter(
+                        widget.variant == BlanketButtonVariant.heritage
+                            ? palette.navy.withValues(alpha: .72)
+                            : palette.cream.withValues(alpha: .82),
+                      ),
+                    ),
+                  ),
+                ),
               if (_pressed)
                 Positioned.fill(
                   child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: const Color(0x330B1A33),
-                    ),
+                    decoration: BoxDecoration(color: const Color(0x330B1A33)),
                   ),
                 ),
               if (_focused)
@@ -150,7 +160,7 @@ class _BlanketButtonState extends State<BlanketButton> {
                   ),
                 ),
               SizedBox(
-                height: 52,
+                height: 56,
                 width: widget.expand ? double.infinity : null,
                 child: Center(child: content),
               ),
@@ -168,6 +178,7 @@ class _BlanketButtonState extends State<BlanketButton> {
       button: true,
       label: widget.label,
       enabled: !disabled,
+      excludeSemantics: true,
       child: Focus(
         onFocusChange: (v) => setState(() => _focused = v),
         child: GestureDetector(
@@ -191,29 +202,73 @@ class _BlanketButtonState extends State<BlanketButton> {
   }
 }
 
-class _DiamondMotifPainter extends CustomPainter {
-  const _DiamondMotifPainter(this.color);
+class _HeritageEdge extends StatelessWidget {
+  const _HeritageEdge();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 4,
+    decoration: const BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          Color(0xFF073464),
+          Color(0xFF0A5C42),
+          Color(0xFFF4EBDD),
+          Color(0xFFC4161C),
+          Color(0xFFE0A43A),
+        ],
+      ),
+    ),
+  );
+}
+
+class _HeritagePinstripe extends StatelessWidget {
+  const _HeritagePinstripe();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: 3,
+    decoration: const BoxDecoration(gradient: BlanketGradients.heritage),
+  );
+}
+
+class _HeritageShieldPainter extends CustomPainter {
+  const _HeritageShieldPainter(this.color);
+
   final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = color.withValues(alpha: .09)
+      ..color = color
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1;
-    const step = 24.0;
-    for (var x = -step; x < size.width + step; x += step) {
-      final path = Path()
-        ..moveTo(x, size.height * .5)
-        ..lineTo(x + 8, size.height * .5 - 8)
-        ..lineTo(x + 16, size.height * .5)
-        ..lineTo(x + 8, size.height * .5 + 8)
-        ..close();
-      canvas.drawPath(path, paint);
-    }
+      ..strokeWidth = 1.4
+      ..strokeJoin = StrokeJoin.round
+      ..strokeCap = StrokeCap.round;
+    final shield = Path()
+      ..moveTo(size.width * .2, size.height * .12)
+      ..lineTo(size.width * .8, size.height * .12)
+      ..lineTo(size.width * .72, size.height * .62)
+      ..lineTo(size.width * .5, size.height * .9)
+      ..lineTo(size.width * .28, size.height * .62)
+      ..close();
+    canvas
+      ..drawPath(shield, paint)
+      ..drawLine(
+        Offset(size.width * .5, size.height * .26),
+        Offset(size.width * .5, size.height * .72),
+        paint,
+      )
+      ..drawLine(
+        Offset(size.width * .32, size.height * .43),
+        Offset(size.width * .68, size.height * .43),
+        paint,
+      );
   }
 
   @override
-  bool shouldRepaint(covariant _DiamondMotifPainter oldDelegate) =>
+  bool shouldRepaint(covariant _HeritageShieldPainter oldDelegate) =>
       oldDelegate.color != color;
 }

@@ -13,8 +13,15 @@ class WalletScreen extends ConsumerWidget {
     final balance = ref.watch(walletBalanceProvider);
     final txs = ref.watch(walletTransactionsProvider);
 
+    final palette = Theme.of(context).extension<MphPalette>()!;
     return Scaffold(
-      appBar: AppBar(title: const Text('Wallet')),
+      appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_rounded),
+          onPressed: () => Navigator.of(context).maybePop(),
+        ),
+        title: const Text('Wallet'),
+      ),
       body: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(walletBalanceProvider);
@@ -23,15 +30,13 @@ class WalletScreen extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: const Color(0x1AC4161C),
-                borderRadius: BorderRadius.circular(12),
-              ),
+            const BlanketStrip(height: 6),
+            const SizedBox(height: 12),
+            MphCard(
+              padding: const EdgeInsets.all(12),
               child: const Row(
                 children: [
-                  Icon(Icons.info_outline, color: MphColors.red, size: 20),
+                  Icon(Icons.info_outline, size: 20),
                   SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -82,31 +87,33 @@ class _BalanceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = Theme.of(context).extension<MphPalette>()!;
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
-        gradient: const LinearGradient(
-          colors: [MphColors.navy, MphColors.navyDeep, MphColors.green],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        gradient: BlanketGradients.primary,
+        border: Border.all(color: palette.cream),
+        boxShadow: [
+          BoxShadow(
+            color: palette.navy.withValues(alpha: .25),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
             'Cash balance',
-            style: TextStyle(
-              color: Colors.white70,
-              fontWeight: FontWeight.w600,
-            ),
+            style: TextStyle(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 4),
           Text(
             _fmt(b.cash),
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: palette.cream,
               fontSize: 32,
               fontWeight: FontWeight.w900,
             ),
@@ -114,9 +121,9 @@ class _BalanceCard extends StatelessWidget {
           const SizedBox(height: 16),
           Row(
             children: [
-              _mini('Credits', _fmt(b.credits)),
-              _mini('Tournament', _fmt(b.tournament)),
-              _mini('Pending', _fmt(b.pending)),
+              _mini(context, 'Credits', _fmt(b.credits)),
+              _mini(context, 'Tournament', _fmt(b.tournament)),
+              _mini(context, 'Pending', _fmt(b.pending)),
             ],
           ),
         ],
@@ -124,25 +131,25 @@ class _BalanceCard extends StatelessWidget {
     );
   }
 
-  Widget _mini(String label, String value) => Expanded(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: const TextStyle(color: Colors.white70, fontSize: 12),
-        ),
-        Text(
-          value,
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w700,
-            fontSize: 13,
+  Widget _mini(BuildContext context, String label, String value) {
+    final palette = Theme.of(context).extension<MphPalette>()!;
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: TextStyle(color: palette.cream, fontSize: 12)),
+          Text(
+            value,
+            style: TextStyle(
+              color: palette.cream,
+              fontWeight: FontWeight.w700,
+              fontSize: 13,
+            ),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }
 
 class _TxTile extends StatelessWidget {
@@ -157,29 +164,24 @@ class _TxTile extends StatelessWidget {
     TransactionType.purchase => Icons.shopping_bag_outlined,
   };
 
-  Color get _statusColor => switch (t.status) {
-    TransactionStatus.completed => MphColors.green,
-    TransactionStatus.pending => Colors.orange.shade800,
-    TransactionStatus.failed => MphColors.red,
-  };
-
   @override
   Widget build(BuildContext context) {
+    final palette = Theme.of(context).extension<MphPalette>()!;
+    final statusColor = switch (t.status) {
+      TransactionStatus.completed => palette.green,
+      TransactionStatus.pending => palette.ochre,
+      TransactionStatus.failed => palette.red,
+    };
     final positive = t.amount >= 0;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: Container(
-        decoration: BoxDecoration(
-          color: MphColors.surface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFDDE5F0)),
-        ),
+      child: MphCard(
         padding: const EdgeInsets.all(12),
         child: Row(
           children: [
             CircleAvatar(
-              backgroundColor: const Color(0x14073464),
-              child: Icon(_icon, color: MphColors.navy, size: 20),
+              backgroundColor: palette.surfaceHigh,
+              child: Icon(_icon, color: palette.navy, size: 20),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -193,7 +195,7 @@ class _TxTile extends StatelessWidget {
                   ),
                   Text(
                     '${t.provider} · ${t.status.name}',
-                    style: TextStyle(color: _statusColor, fontSize: 12),
+                    style: TextStyle(color: statusColor, fontSize: 12),
                   ),
                 ],
               ),
@@ -203,7 +205,9 @@ class _TxTile extends StatelessWidget {
               '${t.amount.abs().toStringAsFixed(2)}',
               style: TextStyle(
                 fontWeight: FontWeight.w800,
-                color: positive ? MphColors.green : MphColors.ink,
+                color: positive
+                    ? palette.green
+                    : Theme.of(context).colorScheme.onSurface,
               ),
             ),
           ],

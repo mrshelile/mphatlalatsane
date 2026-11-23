@@ -2,6 +2,7 @@ import 'package:core/core.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/foundation.dart';
 
 import 'package:mphatlalatsane/bl_presentation/common/routing/router.dart';
 import 'package:mphatlalatsane/l10n/gen/app_localizations.dart';
@@ -26,6 +27,7 @@ class MphApp extends ConsumerWidget {
       localizationsDelegates: const [
         AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,
+        _SesothoMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
@@ -33,4 +35,23 @@ class MphApp extends ConsumerWidget {
       routerConfig: ref.watch(routerProvider),
     );
   }
+}
+
+class _SesothoMaterialLocalizations
+    extends LocalizationsDelegate<MaterialLocalizations> {
+  const _SesothoMaterialLocalizations();
+
+  static const delegate = _SesothoMaterialLocalizations();
+
+  @override
+  bool isSupported(Locale locale) => locale.languageCode == 'st';
+
+  @override
+  Future<MaterialLocalizations> load(Locale locale) =>
+      SynchronousFuture<MaterialLocalizations>(
+        const DefaultMaterialLocalizations(),
+      );
+
+  @override
+  bool shouldReload(_SesothoMaterialLocalizations old) => false;
 }

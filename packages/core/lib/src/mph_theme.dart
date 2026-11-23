@@ -37,30 +37,30 @@ class MphPalette extends ThemeExtension<MphPalette> {
     bg: Color(0xFFF6F8FC),
     surface: Color(0xFFFFFFFF),
     surfaceHigh: Color(0xFFEDF2F8),
-    outline: Color(0xFFD5DDEB),
+    outline: Color(0xFF72839F),
     cream: Color(0xFFF4EBDD),
     ochre: Color(0xFFC8892B),
     clay: Color(0xFF9C3D2E),
     navy: Color(0xFF073464),
     green: Color(0xFF0A5C42),
     red: Color(0xFFC4161C),
-    boardLight: Color(0xFFEAF0F8),
-    boardDark: Color(0xFF4F72A8),
+    boardLight: Color(0xFFF0EADD),
+    boardDark: Color(0xFF84968B),
   );
 
   static const dark = MphPalette(
     bg: Color(0xFF0A1426),
     surface: Color(0xFF12203A),
     surfaceHigh: Color(0xFF1A2B4A),
-    outline: Color(0xFF2C4066),
+    outline: Color(0xFF657EA8),
     cream: Color(0xFFF4EBDD),
     ochre: Color(0xFFE0A43A),
     clay: Color(0xFF9C3D2E),
     navy: Color(0xFF073464),
     green: Color(0xFF0F7A55),
     red: Color(0xFFE5484D),
-    boardLight: Color(0xFFC9D6EA),
-    boardDark: Color(0xFF3F5F94),
+    boardLight: Color(0xFFD8E0E7),
+    boardDark: Color(0xFF536B7D),
   );
 
   @override
@@ -77,21 +77,20 @@ class MphPalette extends ThemeExtension<MphPalette> {
     Color? red,
     Color? boardLight,
     Color? boardDark,
-  }) =>
-      MphPalette(
-        bg: bg ?? this.bg,
-        surface: surface ?? this.surface,
-        surfaceHigh: surfaceHigh ?? this.surfaceHigh,
-        outline: outline ?? this.outline,
-        cream: cream ?? this.cream,
-        ochre: ochre ?? this.ochre,
-        clay: clay ?? this.clay,
-        navy: navy ?? this.navy,
-        green: green ?? this.green,
-        red: red ?? this.red,
-        boardLight: boardLight ?? this.boardLight,
-        boardDark: boardDark ?? this.boardDark,
-      );
+  }) => MphPalette(
+    bg: bg ?? this.bg,
+    surface: surface ?? this.surface,
+    surfaceHigh: surfaceHigh ?? this.surfaceHigh,
+    outline: outline ?? this.outline,
+    cream: cream ?? this.cream,
+    ochre: ochre ?? this.ochre,
+    clay: clay ?? this.clay,
+    navy: navy ?? this.navy,
+    green: green ?? this.green,
+    red: red ?? this.red,
+    boardLight: boardLight ?? this.boardLight,
+    boardDark: boardDark ?? this.boardDark,
+  );
 
   @override
   ThemeExtension<MphPalette> lerp(
@@ -156,126 +155,119 @@ abstract final class MphTheme {
     ColorScheme scheme,
     MphPalette palette,
     Color muted,
-  ) =>
-      ThemeData(
-        useMaterial3: true,
-        colorScheme: scheme,
-        scaffoldBackgroundColor: palette.bg,
-        extensions: [palette],
-        appBarTheme: AppBarTheme(
-          backgroundColor: palette.bg,
-          foregroundColor: scheme.onSurface,
-          elevation: 0,
-          scrolledUnderElevation: 0,
-          centerTitle: false,
-        ),
-        cardTheme: CardThemeData(
-          color: palette.surface,
-          elevation: 0,
-          margin: EdgeInsets.zero,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: BorderSide(color: palette.outline),
-          ),
-        ),
-        filledButtonTheme: FilledButtonThemeData(
-          style: FilledButton.styleFrom(
-            minimumSize: const Size(48, 52),
-            backgroundColor: palette.green,
-            foregroundColor: const Color(0xFFFFFFFF),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-            ),
-          ),
-        ),
-        outlinedButtonTheme: OutlinedButtonThemeData(
-          style: OutlinedButton.styleFrom(
-            minimumSize: const Size(48, 52),
-            foregroundColor: scheme.onSurface,
-            side: BorderSide(color: palette.outline),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-            ),
-          ),
-        ),
-        chipTheme: ChipThemeData(
-          backgroundColor: palette.surfaceHigh,
-          selectedColor: palette.navy,
-          secondarySelectedColor: palette.navy,
-          disabledColor: palette.surfaceHigh,
-          labelStyle: TextStyle(
-            color: scheme.onSurface,
-            fontWeight: FontWeight.w700,
-          ),
-          secondaryLabelStyle: const TextStyle(
-            color: Color(0xFFFFFFFF),
-            fontWeight: FontWeight.w700,
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          shape: StadiumBorder(side: BorderSide(color: palette.outline)),
-          side: BorderSide(color: palette.outline),
-          checkmarkColor: const Color(0xFFFFFFFF),
-        ),
-        inputDecorationTheme: InputDecorationTheme(
-          filled: true,
-          fillColor: palette.surfaceHigh,
-          labelStyle: TextStyle(color: muted),
-          floatingLabelStyle: TextStyle(color: scheme.onSurface),
-          hintStyle: TextStyle(color: muted),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: BorderSide(color: palette.outline),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: BorderSide(color: palette.outline),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: BorderSide(color: palette.ochre, width: 2),
-          ),
-        ),
-        switchTheme: SwitchThemeData(
-          thumbColor: WidgetStateProperty.resolveWith(
-            (states) => states.contains(WidgetState.selected)
-                ? const Color(0xFFFFFFFF)
-                : palette.surfaceHigh,
-          ),
-          trackColor: WidgetStateProperty.resolveWith(
-            (states) => states.contains(WidgetState.selected)
-                ? palette.green
-                : palette.outline,
-          ),
-        ),
-        dialogTheme: DialogThemeData(
-          backgroundColor: palette.surface,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
-        ),
-        bottomSheetTheme: BottomSheetThemeData(
-          backgroundColor: palette.surface,
-          modalBackgroundColor: palette.surface,
-          shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-          ),
-        ),
-        snackBarTheme: SnackBarThemeData(
-          backgroundColor: palette.surfaceHigh,
-          contentTextStyle: TextStyle(color: scheme.onSurface),
-          actionTextColor: palette.ochre,
-        ),
-        dividerTheme: DividerThemeData(
-          color: palette.outline,
-          thickness: 1,
-          space: 1,
-        ),
-      );
+  ) => ThemeData(
+    useMaterial3: true,
+    colorScheme: scheme,
+    scaffoldBackgroundColor: palette.bg,
+    extensions: [palette],
+    appBarTheme: AppBarTheme(
+      backgroundColor: palette.bg,
+      foregroundColor: scheme.onSurface,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      centerTitle: false,
+    ),
+    cardTheme: CardThemeData(
+      color: palette.surface,
+      elevation: 0,
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: palette.outline),
+      ),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        minimumSize: const Size(48, 52),
+        backgroundColor: palette.green,
+        foregroundColor: const Color(0xFFFFFFFF),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(48, 52),
+        foregroundColor: scheme.onSurface,
+        side: BorderSide(color: palette.outline),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+    ),
+    chipTheme: ChipThemeData(
+      backgroundColor: palette.surfaceHigh,
+      selectedColor: palette.navy,
+      secondarySelectedColor: palette.navy,
+      disabledColor: palette.surfaceHigh,
+      labelStyle: TextStyle(
+        color: scheme.onSurface,
+        fontWeight: FontWeight.w700,
+      ),
+      secondaryLabelStyle: const TextStyle(
+        color: Color(0xFFFFFFFF),
+        fontWeight: FontWeight.w700,
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      shape: StadiumBorder(side: BorderSide(color: palette.outline)),
+      side: BorderSide(color: palette.outline),
+      checkmarkColor: const Color(0xFFFFFFFF),
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: palette.surfaceHigh,
+      labelStyle: TextStyle(color: muted),
+      floatingLabelStyle: TextStyle(color: scheme.onSurface),
+      hintStyle: TextStyle(color: muted),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(color: palette.outline),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(color: palette.outline),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(color: palette.ochre, width: 2),
+      ),
+    ),
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? const Color(0xFFFFFFFF)
+            : palette.surfaceHigh,
+      ),
+      trackColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? palette.green
+            : palette.outline,
+      ),
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: palette.surface,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+    ),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: palette.surface,
+      modalBackgroundColor: palette.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+    ),
+    snackBarTheme: SnackBarThemeData(
+      backgroundColor: palette.surfaceHigh,
+      contentTextStyle: TextStyle(color: scheme.onSurface),
+      actionTextColor: palette.ochre,
+    ),
+    dividerTheme: DividerThemeData(
+      color: palette.outline,
+      thickness: 1,
+      space: 1,
+    ),
+  );
 }
 
 /// Standard rounded white card decoration used across screens.
 BoxDecoration mphCardDecoration() => BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: const Color(0xFFDDE5F0)),
-    );
+  color: Colors.white,
+  borderRadius: BorderRadius.circular(16),
+  border: Border.all(color: const Color(0xFFDDE5F0)),
+);

@@ -105,9 +105,7 @@ class PlayerPanel extends StatelessWidget {
                   fontFeatures: const [FontFeature.tabularFigures()],
                   fontWeight: FontWeight.w800,
                   fontSize: 18,
-                  color: (low || active)
-                      ? palette.cream
-                      : scheme.onSurface,
+                  color: (low || active) ? palette.cream : scheme.onSurface,
                 ),
               ),
             ),

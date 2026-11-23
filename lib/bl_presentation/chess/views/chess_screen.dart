@@ -16,6 +16,7 @@ class ChessScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final palette = Theme.of(context).extension<MphPalette>()!;
     final s = ref.watch(chessControllerProvider);
     final rotateBlack = ref.watch(gameSettingsProvider).rotateBlackPieces;
     ChessController ctrl() => ref.read(chessControllerProvider.notifier);
@@ -69,6 +70,10 @@ class ChessScreen extends ConsumerWidget {
       },
       child: Scaffold(
         appBar: AppBar(
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_rounded),
+            onPressed: () => context.pop(),
+          ),
           title: Text(
             s.isOver
                 ? 'Game over'
@@ -106,12 +111,22 @@ class ChessScreen extends ConsumerWidget {
                 ),
                 Expanded(
                   child: Center(
-                    child: AspectRatio(
-                      aspectRatio: 1,
-                      child: ChessBoardView(
-                        state: s,
-                        rotateBlackPieces: rotateBlack,
-                        onTap: (sq) => ctrl().onSquareTap(sq),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(14),
+                        gradient: BlanketGradients.primary,
+                        border: Border.all(color: palette.cream, width: 6),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(4),
+                        child: AspectRatio(
+                          aspectRatio: 1,
+                          child: ChessBoardView(
+                            state: s,
+                            rotateBlackPieces: rotateBlack,
+                            onTap: (sq) => ctrl().onSquareTap(sq),
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -130,20 +145,19 @@ class ChessScreen extends ConsumerWidget {
                 Row(
                   children: [
                     Expanded(
-                      child: OutlinedButton.icon(
+                      child: BlanketButton(
                         onPressed: s.isOver
                             ? null
                             : () => _resign(context, ref),
-                        icon: const Icon(Icons.flag_outlined),
-                        label: const Text('Resign'),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: MphColors.red,
-                        ),
+                        icon: Icons.flag_outlined,
+                        label: 'Resign',
+                        variant: BlanketButtonVariant.secondary,
+                        expand: true,
                       ),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: OutlinedButton.icon(
+                      child: BlanketButton(
                         onPressed: s.isOver
                             ? null
                             : () async {
@@ -155,11 +169,10 @@ class ChessScreen extends ConsumerWidget {
                                 );
                                 if (ok) ctrl().agreeDraw();
                               },
-                        icon: const Icon(Icons.handshake_outlined),
-                        label: const Text('Draw'),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: MphColors.navy,
-                        ),
+                        icon: Icons.handshake_outlined,
+                        label: 'Draw',
+                        variant: BlanketButtonVariant.secondary,
+                        expand: true,
                       ),
                     ),
                   ],
@@ -219,6 +232,7 @@ class _MoveStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = Theme.of(context).extension<MphPalette>()!;
     final start = san.length > 8 ? san.length - 8 : 0;
     final parts = <String>[
       for (var i = start; i < san.length; i++)
@@ -232,10 +246,7 @@ class _MoveStrip extends StatelessWidget {
           san.isEmpty ? 'White to start' : parts.join('  '),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            color: MphColors.navyDeep,
-            fontWeight: FontWeight.w600,
-          ),
+          style: TextStyle(color: palette.navy, fontWeight: FontWeight.w600),
         ),
       ),
     );

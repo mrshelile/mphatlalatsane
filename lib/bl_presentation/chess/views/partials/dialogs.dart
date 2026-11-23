@@ -41,7 +41,7 @@ Future<PieceType?> showPromotionDialog(BuildContext context, PieceColor color) {
               child: Container(
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: MphColors.boardDark,
+                  color: Theme.of(context).extension<MphPalette>()!.boardDark,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: PieceGlyph(Piece(t, color), size: 40),
@@ -76,13 +76,13 @@ Future<void> showGameOverDialog(BuildContext context, WidgetRef ref) {
           },
           child: const Text('Home'),
         ),
-        FilledButton(
-          style: FilledButton.styleFrom(minimumSize: const Size(100, 44)),
+        BlanketButton(
+          expand: false,
           onPressed: () {
             Navigator.pop(ctx);
             ref.invalidate(chessControllerProvider);
           },
-          child: const Text('Rematch'),
+          label: 'Rematch',
         ),
       ],
     ),
@@ -105,10 +105,10 @@ Future<bool> confirm(
           onPressed: () => Navigator.pop(ctx, false),
           child: const Text('Cancel'),
         ),
-        FilledButton(
-          style: FilledButton.styleFrom(minimumSize: const Size(90, 44)),
+        BlanketButton(
+          expand: false,
           onPressed: () => Navigator.pop(ctx, true),
-          child: Text(yes),
+          label: yes,
         ),
       ],
     ),
