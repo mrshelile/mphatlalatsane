@@ -5,160 +5,160 @@ import 'package:go_router/go_router.dart';
 
 import '../../common/routing/router.dart';
 import '../controllers/game_settings.dart';
+import 'game_setup_sheet.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
-  static const _times = [
-    (0, 'Untimed'),
-    (3, '3 min'),
-    (10, '10 min'),
-    (30, '30 min'),
-  ];
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(gameSettingsProvider);
-    final ctrl = ref.read(gameSettingsProvider.notifier);
+    final palette = Theme.of(context).extension<MphPalette>()!;
+    final time = settings.timeMinutes == 0
+        ? 'Untimed'
+        : '${settings.timeMinutes} min';
+    final summary =
+        '$time, +${settings.incrementSeconds} s, face-to-face ${settings.rotateBlackPieces ? 'on' : 'off'}';
 
-    return SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          const BlanketBanner(height: 96),
+    return Scaffold(
+      appBar: AppBar(
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Image.asset(
+              'assets/images/logo_mark.png',
+              width: 34,
+              height: 34,
+              errorBuilder: (_, _, _) => MokorotloHat(
+                size: 34,
+                primary: palette.cream,
+                accent: palette.ochre,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                'MPHATLALATSANE',
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.titleSmall
+                    ?.copyWith(letterSpacing: 1, fontWeight: FontWeight.w900),
+              ),
+            ),
+          ],
+        ),
+        actions: [
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Row(
-              children: [
-                const MokorotloHat(size: 56),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Image.asset(
-                    'assets/images/logo_full.png',
-                    fit: BoxFit.contain,
-                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 20),
-          Material(
-            color: MphColors.surface,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-              side: const BorderSide(color: Color(0xFFDDE5F0)),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      const Icon(Icons.extension, color: MphColors.navy),
-                      const SizedBox(width: 8),
-                      Text(
-                        'Chess · Two players, one phone',
-                        style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(fontWeight: FontWeight.w800),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    initialValue: settings.whiteName,
-                    decoration: const InputDecoration(
-                      labelText: 'Player 1 (White)',
-                      prefixIcon: Icon(Icons.circle_outlined),
-                    ),
-                    onChanged: ctrl.setWhiteName,
-                  ),
-                  const SizedBox(height: 12),
-                  TextFormField(
-                    initialValue: settings.blackName,
-                    decoration: const InputDecoration(
-                      labelText: 'Player 2 (Black)',
-                      prefixIcon: Icon(Icons.circle),
-                    ),
-                    onChanged: ctrl.setBlackName,
-                  ),
-                  const SizedBox(height: 16),
-                  const Text(
-                    'Time control',
-                    style: TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    children: [
-                      for (final time in _times)
-                        ChoiceChip(
-                          label: Text(time.$2),
-                          selected: settings.timeMinutes == time.$1,
-                          labelStyle: TextStyle(
-                            fontWeight: FontWeight.w600,
-                            color: settings.timeMinutes == time.$1
-                                ? Colors.white
-                                : MphColors.ink,
-                          ),
-                          onSelected: (_) => ctrl.setTime(time.$1),
-                        ),
-                    ],
-                  ),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    activeThumbColor: MphColors.green,
-                    title: const Text('Face-to-face mode'),
-                    subtitle: const Text(
-                      "Rotate Black's pieces for the opponent",
-                    ),
-                    value: settings.rotateBlackPieces,
-                    onChanged: ctrl.setRotateBlack,
-                  ),
-                  const Text(
-                    'Increment',
-                    style: TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    children: [
-                      for (final seconds in [0, 2, 5])
-                        ChoiceChip(
-                          label: Text(seconds == 0 ? 'None' : '+$seconds s'),
-                          selected: settings.incrementSeconds == seconds,
-                          onSelected: (_) => ctrl.setIncrement(seconds),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  FilledButton.icon(
-                    onPressed: () => context.push(AppRoutes.chess),
-                    icon: const Icon(Icons.play_arrow_rounded),
-                    label: const Text('Start game'),
-                  ),
-                ],
+            padding: const EdgeInsets.only(right: 12),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(999),
+              onTap: () => context.push(AppRoutes.profile),
+              child: CircleAvatar(
+                radius: 18,
+                backgroundColor: palette.surfaceHigh,
+                child: Icon(Icons.person_rounded, color: palette.ochre),
               ),
             ),
           ),
-          const SizedBox(height: 20),
-          Text(
-            'Coming soon',
-            style: Theme.of(context).textTheme.titleSmall
-                ?.copyWith(fontWeight: FontWeight.w800),
-          ),
-          const SizedBox(height: 8),
-          const _SoonTile(
-            Icons.public,
-            'Online matchmaking',
-            'Rated games vs players',
-          ),
-          const _SoonTile(Icons.grid_on, 'Morabaraba', 'Basotho heritage game'),
-          const _SoonTile(
-            Icons.emoji_events_outlined,
-            'Tournaments',
-            'Daily & community competitions',
+        ],
+      ),
+      body: Column(
+        children: [
+          const BlanketStrip(height: 6),
+          Expanded(
+            child: CustomScrollView(
+              slivers: [
+                SliverToBoxAdapter(
+                  child: _HeroBanner(
+                    settings: settings,
+                    summary: summary,
+                    onSetup: () => showModalBottomSheet<void>(
+                      context: context,
+                      isScrollControlled: true,
+                      builder: (_) => const GameSetupSheet(),
+                    ),
+                  ),
+                ),
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                  sliver: SliverGrid(
+                    delegate: SliverChildListDelegate([
+                      _QuickTile(
+                        icon: Icons.history_rounded,
+                        label: 'History',
+                        status: 'Recent games',
+                        gradient: BlanketGradients.night,
+                        onTap: () => context.push(AppRoutes.history),
+                      ),
+                      _QuickTile(
+                        icon: Icons.account_balance_wallet_rounded,
+                        label: 'Wallet',
+                        status: 'Balance & cards',
+                        gradient: BlanketGradients.heritage,
+                        onTap: () => context.push(AppRoutes.wallet),
+                      ),
+                      _QuickTile(
+                        icon: Icons.person_rounded,
+                        label: 'Profile',
+                        status: 'Rating & badges',
+                        gradient: BlanketGradients.primary,
+                        onTap: () => context.push(AppRoutes.profile),
+                      ),
+                      _QuickTile(
+                        icon: Icons.settings_rounded,
+                        label: 'Settings',
+                        status: 'Theme & feedback',
+                        gradient: BlanketGradients.night,
+                        onTap: () => context.push(AppRoutes.settings),
+                      ),
+                    ]),
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          mainAxisSpacing: 12,
+                          crossAxisSpacing: 12,
+                          mainAxisExtent: 150,
+                        ),
+                  ),
+                ),
+                const SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
+                    child: Text(
+                      'Coming soon',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 16,
+                      ),
+                    ),
+                  ),
+                ),
+                SliverToBoxAdapter(
+                  child: SizedBox(
+                    height: 112,
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      children: const [
+                        _ComingSoonTile(
+                          icon: Icons.public_rounded,
+                          title: 'Online matchmaking',
+                        ),
+                        _ComingSoonTile(
+                          icon: Icons.grid_on_rounded,
+                          title: 'Morabaraba',
+                          morabaraba: true,
+                        ),
+                        _ComingSoonTile(
+                          icon: Icons.emoji_events_rounded,
+                          title: 'Tournaments',
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SliverToBoxAdapter(child: SizedBox(height: 24)),
+              ],
+            ),
           ),
         ],
       ),
@@ -166,40 +166,218 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
-class _SoonTile extends StatelessWidget {
-  const _SoonTile(this.icon, this.title, this.subtitle);
-  final IconData icon;
-  final String title;
-  final String subtitle;
+class _HeroBanner extends StatelessWidget {
+  const _HeroBanner({
+    required this.settings,
+    required this.summary,
+    required this.onSetup,
+  });
+
+  final dynamic settings;
+  final String summary;
+  final VoidCallback onSetup;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Container(
-        decoration: BoxDecoration(
-          color: MphColors.surface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFDDE5F0)),
-        ),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        child: Row(
-          children: [
-            Icon(icon, color: Colors.grey),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
+    final palette = Theme.of(context).extension<MphPalette>()!;
+    return Column(
+      children: [
+        SizedBox(
+          height: 112,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              const Positioned.fill(child: BlanketBanner(height: 112)),
+              Positioned(
+                bottom: -32,
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: Container(
+                    width: 64,
+                    height: 64,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: palette.cream,
+                      border: Border.all(color: palette.cream, width: 4),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0x330B1A33),
+                          blurRadius: 12,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: MokorotloHat(
+                      size: 56,
+                      primary: palette.navy,
+                      accent: palette.ochre,
+                    ),
                   ),
-                  Text(subtitle),
-                ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 44),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: MphCard(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(Icons.sports_esports_rounded, color: palette.ochre),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Play chess',
+                        style: Theme.of(context).textTheme.titleLarge
+                            ?.copyWith(fontWeight: FontWeight.w900),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Game setup',
+                      onPressed: onSetup,
+                      icon: const Icon(Icons.tune_rounded),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  summary,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurface
+                        .withValues(alpha: .72),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                BlanketButton(
+                  label: 'Start a game',
+                  icon: Icons.play_arrow_rounded,
+                  expand: true,
+                  onPressed: () => context.push(AppRoutes.chess),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _QuickTile extends StatelessWidget {
+  const _QuickTile({
+    required this.icon,
+    required this.label,
+    required this.status,
+    required this.gradient,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final String status;
+  final Gradient gradient;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = Theme.of(context).extension<MphPalette>()!;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(20),
+      child: MphCard(
+        radius: 20,
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                gradient: gradient,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Icon(
+                icon,
+                color: gradient == BlanketGradients.heritage
+                    ? const Color(0xFF0B1A33)
+                    : const Color(0xFFFFFFFF),
               ),
             ),
-            const Icon(Icons.lock_outline, size: 18, color: Colors.grey),
+            const Spacer(),
+            Text(
+              label,
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w900),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              status,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: palette.ochre),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ComingSoonTile extends StatelessWidget {
+  const _ComingSoonTile({
+    required this.icon,
+    required this.title,
+    this.morabaraba = false,
+  });
+
+  final IconData icon;
+  final String title;
+  final bool morabaraba;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = Theme.of(context).extension<MphPalette>()!;
+    return Opacity(
+      opacity: .6,
+      child: Container(
+        width: 210,
+        margin: const EdgeInsets.only(right: 12),
+        decoration: BoxDecoration(
+          color: palette.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: palette.outline),
+        ),
+        padding: const EdgeInsets.all(12),
+        child: Row(
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                gradient: BlanketGradients.night,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: morabaraba
+                  ? BasothoGlyphMorabaraba(size: 48)
+                  : Icon(icon, color: palette.cream),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                title,
+                style: Theme.of(context).textTheme.titleSmall
+                    ?.copyWith(fontWeight: FontWeight.w800),
+              ),
+            ),
+            const Icon(Icons.lock_outline_rounded, size: 18),
           ],
         ),
       ),

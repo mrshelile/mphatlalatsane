@@ -7,6 +7,7 @@ import 'package:mphatlalatsane/bl_presentation/common/routing/router.dart';
 import 'package:mphatlalatsane/l10n/gen/app_localizations.dart';
 
 final localeProvider = StateProvider<Locale>((_) => const Locale('en'));
+final themeModeProvider = StateProvider<ThemeMode>((_) => ThemeMode.system);
 
 class MphApp extends ConsumerWidget {
   const MphApp({super.key});
@@ -14,12 +15,13 @@ class MphApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final locale = ref.watch(localeProvider);
+    final themeMode = ref.watch(themeModeProvider);
     return MaterialApp.router(
       title: 'MPHATLALATSANE',
       debugShowCheckedModeBanner: false,
       theme: MphTheme.light(),
       darkTheme: MphTheme.dark(),
-      themeMode: ThemeMode.system,
+      themeMode: themeMode,
       locale: locale,
       localizationsDelegates: const [
         AppLocalizations.delegate,

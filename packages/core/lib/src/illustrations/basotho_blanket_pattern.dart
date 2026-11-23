@@ -38,9 +38,32 @@ class BlanketBanner extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox(
         height: height,
         width: double.infinity,
-        child: BasothoBlanketPattern(
-          size: Size(double.infinity, height),
-          style: style,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            ClipRect(
+              child: BasothoBlanketPattern(
+                size: Size(double.infinity, height),
+                style: style,
+              ),
+            ),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Theme.of(context)
+                        .extension<MphPalette>()!
+                        .bg
+                        .withValues(alpha: 0),
+                    Theme.of(context).extension<MphPalette>()!.bg,
+                  ],
+                  stops: const [.55, 1],
+                ),
+              ),
+            ),
+          ],
         ),
       );
 }
@@ -71,6 +94,7 @@ class _BlanketPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    canvas.clipRect(Offset.zero & size);
     final colors = [
       MphColors.navy,
       MphColors.green,

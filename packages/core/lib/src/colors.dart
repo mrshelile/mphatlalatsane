@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-/// Brand colours taken from the MPHATLALATSANE logo.
+/// Legacy static brand colours. New widgets should read MphPalette from the
+/// theme instead of using these constants directly.
 abstract final class MphColors {
   static const cream = Color(0xFFF4EBDD);
   static const ochre = Color(0xFFC8892B);

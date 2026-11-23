@@ -12,6 +12,27 @@ if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }
 
+val envStore = System.getenv("ANDROID_KEYSTORE_PATH")
+val hasEnvironmentSigning = envStore != null &&
+    System.getenv("ANDROID_KEYSTORE_ALIAS") != null &&
+    System.getenv("ANDROID_KEYSTORE_PASSWORD") != null &&
+    System.getenv("ANDROID_KEYSTORE_PRIVATE_KEY_PASSWORD") != null
+val hasPropertiesSigning = keystoreProperties["storeFile"] != null &&
+    keystoreProperties["keyAlias"] != null &&
+    keystoreProperties["keyPassword"] != null &&
+    keystoreProperties["storePassword"] != null
+val hasReleaseSigning = hasEnvironmentSigning || hasPropertiesSigning
+
+val validateReleaseSigning = tasks.register("validateReleaseSigning") {
+    doLast {
+        if (!hasReleaseSigning) {
+            throw GradleException(
+                "Release signing is not configured. Set ANDROID_KEYSTORE_* environment variables or android/key.properties."
+            )
+        }
+    }
+}
+
 android {
     // Keep this existing namespace unless the app is already published; renaming
     // would change the package identity for existing installations.
@@ -41,17 +62,7 @@ android {
 
     signingConfigs {
         create("release") {
-            val envStore = System.getenv("ANDROID_KEYSTORE_PATH")
-            val hasEnvSigning = envStore != null &&
-                System.getenv("ANDROID_KEYSTORE_ALIAS") != null &&
-                System.getenv("ANDROID_KEYSTORE_PASSWORD") != null &&
-                System.getenv("ANDROID_KEYSTORE_PRIVATE_KEY_PASSWORD") != null
-            val hasPropertiesSigning = keystoreProperties["storeFile"] != null &&
-                keystoreProperties["keyAlias"] != null &&
-                keystoreProperties["keyPassword"] != null &&
-                keystoreProperties["storePassword"] != null
-
-            if (hasEnvSigning) {
+            if (hasEnvironmentSigning) {
                 storeFile = file(envStore!!)
                 keyAlias = System.getenv("ANDROID_KEYSTORE_ALIAS")
                 keyPassword = System.getenv("ANDROID_KEYSTORE_PRIVATE_KEY_PASSWORD")
@@ -95,6 +106,14 @@ android {
         }
         getByName("debug") {
             signingConfig = signingConfigs.getByName("debug")
+        }
+    }
+}
+
+android.applicationVariants.all {
+    if (buildType.name == "release") {
+        preBuildProvider.configure {
+            dependsOn(validateReleaseSigning)
         }
     }
 }
