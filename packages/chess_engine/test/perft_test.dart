@@ -41,4 +41,24 @@ void main() {
     }
     expect(p.evaluate(), GameOutcome.checkmate);
   });
+
+  test('insufficient mating material cases', () {
+    expect(
+      Position.fromFen('7k/8/8/8/8/8/8/K7 w - - 0 1').insufficientMaterial,
+      isTrue,
+    );
+    expect(
+      Position.fromFen('7k/8/8/8/8/8/8/K6B w - - 0 1').insufficientMaterial,
+      isTrue,
+    );
+    expect(
+      Position.fromFen('7k/8/8/8/8/8/8/K6Q w - - 0 1').insufficientMaterial,
+      isFalse,
+    );
+  });
+
+  test('150 half-moves is an automatic 75-move draw', () {
+    final p = Position.fromFen('7k/8/8/8/8/8/8/KQ6 w - - 150 76');
+    expect(p.evaluate(), GameOutcome.fiftyMove);
+  });
 }

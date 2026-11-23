@@ -1,0 +1,6 @@
+-keep class io.flutter.** { *; }
+-keep class dev.isar.** { *; }
+-keep class io.isar.** { *; }
+-keep class isar.** { *; }
+-keep class **.GeneratedPluginRegistrant { *; }
+-keep class kotlin.Metadata { *; }

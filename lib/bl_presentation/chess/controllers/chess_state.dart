@@ -28,6 +28,7 @@ abstract class ChessState with _$ChessState {
     @Default(<Move>[]) List<Move> promotionMoves,
     @Default(GameOutcome.ongoing) GameOutcome outcome,
     PieceColor? winner,
+    @Default(false) bool saveFailed,
   }) = _ChessState;
 
   bool get isOver => outcome != GameOutcome.ongoing;

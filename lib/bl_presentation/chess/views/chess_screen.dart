@@ -29,12 +29,28 @@ class ChessScreen extends ConsumerWidget {
         if (type != null) ctrl().choosePromotion(type);
       },
     );
-    ref.listen<GameOutcome>(
-      chessControllerProvider.select((v) => v.outcome),
-      (_, o) {
-        if (o != GameOutcome.ongoing) showGameOverDialog(context, ref);
-      },
-    );
+    ref.listen<GameOutcome>(chessControllerProvider.select((v) => v.outcome), (
+      _,
+      o,
+    ) {
+      if (o != GameOutcome.ongoing) showGameOverDialog(context, ref);
+    });
+    ref.listen<bool>(chessControllerProvider.select((v) => v.saveFailed), (
+      _,
+      failed,
+    ) {
+      if (!failed) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text("Couldn't save this game. Try again"),
+          action: SnackBarAction(
+            label: 'Retry',
+            onPressed: () =>
+                ref.read(chessControllerProvider.notifier).retrySave(),
+          ),
+        ),
+      );
+    });
 
     final turn = s.position.turn;
     final inCheck = s.position.inCheck(turn);
@@ -44,23 +60,29 @@ class ChessScreen extends ConsumerWidget {
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
         final leave = await confirm(
-            context, 'Leave game?', 'The current game will be lost.',
-            yes: 'Leave');
+          context,
+          'Leave game?',
+          'The current game will be lost.',
+          yes: 'Leave',
+        );
         if (leave && context.mounted) context.go(AppRoutes.play);
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(s.isOver
-              ? 'Game over'
-              : inCheck
-                  ? '${turn == PieceColor.white ? s.whiteName : s.blackName} is in check'
-                  : '${turn == PieceColor.white ? s.whiteName : s.blackName} to move'),
+          title: Text(
+            s.isOver
+                ? 'Game over'
+                : inCheck
+                ? '${turn == PieceColor.white ? s.whiteName : s.blackName} is in check'
+                : '${turn == PieceColor.white ? s.whiteName : s.blackName} to move',
+          ),
           actions: [
             IconButton(
               tooltip: 'New game',
               icon: const Icon(Icons.refresh),
               onPressed: () async {
-                final ok = s.isOver ||
+                final ok =
+                    s.isOver ||
                     s.san.isEmpty ||
                     await confirm(context, 'Restart?', 'Start a new game?');
                 if (ok) ref.invalidate(chessControllerProvider);
@@ -109,11 +131,14 @@ class ChessScreen extends ConsumerWidget {
                   children: [
                     Expanded(
                       child: OutlinedButton.icon(
-                        onPressed: s.isOver ? null : () => _resign(context, ref),
+                        onPressed: s.isOver
+                            ? null
+                            : () => _resign(context, ref),
                         icon: const Icon(Icons.flag_outlined),
                         label: const Text('Resign'),
                         style: OutlinedButton.styleFrom(
-                            foregroundColor: MphColors.red),
+                          foregroundColor: MphColors.red,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -123,16 +148,18 @@ class ChessScreen extends ConsumerWidget {
                             ? null
                             : () async {
                                 final ok = await confirm(
-                                    context,
-                                    'Draw?',
-                                    'Do both players agree to a draw?',
-                                    yes: 'Agree');
+                                  context,
+                                  'Draw?',
+                                  'Do both players agree to a draw?',
+                                  yes: 'Agree',
+                                );
                                 if (ok) ctrl().agreeDraw();
                               },
                         icon: const Icon(Icons.handshake_outlined),
                         label: const Text('Draw'),
                         style: OutlinedButton.styleFrom(
-                            foregroundColor: MphColors.navy),
+                          foregroundColor: MphColors.navy,
+                        ),
                       ),
                     ),
                   ],
@@ -154,8 +181,11 @@ class ChessScreen extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             const ListTile(
-                title: Text('Who is resigning?',
-                    style: TextStyle(fontWeight: FontWeight.w800))),
+              title: Text(
+                'Who is resigning?',
+                style: TextStyle(fontWeight: FontWeight.w800),
+              ),
+            ),
             ListTile(
               leading: const Icon(Icons.circle_outlined),
               title: Text('${s.whiteName} (White)'),
@@ -203,7 +233,9 @@ class _MoveStrip extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(
-              color: MphColors.navyDeep, fontWeight: FontWeight.w600),
+            color: MphColors.navyDeep,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
     );

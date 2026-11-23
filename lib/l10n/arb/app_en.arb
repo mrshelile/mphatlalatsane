@@ -1,7 +1,11 @@
 {
-    "@@locale": "en",
-    "counterAppBarTitle": "Counter",
-    "@counterAppBarTitle": {
-        "description": "Text shown in the AppBar of the Counter Page"
-    }
+  "@@locale": "en",
+  "counterAppBarTitle": "Counter",
+  "play": "Play",
+  "wallet": "Wallet",
+  "profile": "Profile",
+  "startGame": "Start game",
+  "history": "History",
+  "saveFailed": "Couldn't save this game. Try again",
+  "retry": "Retry"
 }

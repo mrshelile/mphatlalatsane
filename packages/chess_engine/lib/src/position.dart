@@ -89,16 +89,36 @@ class Position {
   final int fullmove;
 
   static const _knight = [
-    [-2, -1], [-2, 1], [-1, -2], [-1, 2], [1, -2], [1, 2], [2, -1], [2, 1]
+    [-2, -1],
+    [-2, 1],
+    [-1, -2],
+    [-1, 2],
+    [1, -2],
+    [1, 2],
+    [2, -1],
+    [2, 1]
   ];
   static const _king = [
-    [-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]
+    [-1, -1],
+    [-1, 0],
+    [-1, 1],
+    [0, -1],
+    [0, 1],
+    [1, -1],
+    [1, 0],
+    [1, 1]
   ];
   static const _diag = [
-    [-1, -1], [-1, 1], [1, -1], [1, 1]
+    [-1, -1],
+    [-1, 1],
+    [1, -1],
+    [1, 1]
   ];
   static const _orth = [
-    [-1, 0], [1, 0], [0, -1], [0, 1]
+    [-1, 0],
+    [1, 0],
+    [0, -1],
+    [0, 1]
   ];
 
   static bool _on(int r, int c) => r >= 0 && r < 8 && c >= 0 && c < 8;
@@ -369,6 +389,7 @@ class Position {
           p.type == PieceType.queen) {
         return false;
       }
+
       minors.add((p, i));
     }
     if (minors.length <= 1) return true;
@@ -380,13 +401,31 @@ class Position {
     return false;
   }
 
+  bool hasMatingMaterial(PieceColor color) {
+    var hasKing = false;
+    var minorPieces = 0;
+    for (final p in board) {
+      if (p == null || p.color != color) continue;
+      if (p.type == PieceType.king) {
+        hasKing = true;
+      } else if (p.type == PieceType.queen ||
+          p.type == PieceType.rook ||
+          p.type == PieceType.pawn) {
+        return true;
+      } else {
+        minorPieces++;
+      }
+    }
+    return hasKing && minorPieces >= 2;
+  }
+
   /// Outcome after the last move (repetition is tracked by the caller).
   GameOutcome evaluate() {
     if (!hasLegalMove) {
       return inCheck(turn) ? GameOutcome.checkmate : GameOutcome.stalemate;
     }
     if (insufficientMaterial) return GameOutcome.insufficientMaterial;
-    if (halfmove >= 100) return GameOutcome.fiftyMove;
+    if (halfmove >= 150) return GameOutcome.fiftyMove;
     return GameOutcome.ongoing;
   }
 
@@ -414,8 +453,16 @@ class Position {
       ..write(whiteQueenSide ? 'Q' : '')
       ..write(blackKingSide ? 'k' : '')
       ..write(blackQueenSide ? 'q' : '')
-      ..write(enPassant ?? '');
+      ..write(_legalEnPassantKey);
     return sb.toString();
+  }
+
+  String get _legalEnPassantKey {
+    final ep = enPassant;
+    if (ep == null) return '';
+    if (allLegalMoves().any((m) => m.isEnPassant && m.to == ep))
+      return ep.toString();
+    return '';
   }
 
   // -------------------------------------------------------------------- SAN

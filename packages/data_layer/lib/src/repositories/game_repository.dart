@@ -1,4 +1,4 @@
-import 'package:isar/isar.dart';
+import 'package:isar_community/isar.dart';
 
 import '../database/collections/game_record_collection.dart';
 import '../models/game_record.dart';
@@ -17,17 +17,17 @@ class IsarGameRepository implements GameRepository {
 
   @override
   Future<void> saveGame(GameRecord r) => _isar.writeTxn(
-        () => _isar.gameRecordCollections.put(
-          GameRecordCollection()
-            ..whiteName = r.whiteName
-            ..blackName = r.blackName
-            ..result = r.result
-            ..outcome = r.outcome
-            ..moves = r.moves
-            ..playedAt = r.playedAt
-            ..timeControlSeconds = r.timeControlSeconds,
-        ),
-      );
+    () => _isar.gameRecordCollections.put(
+      GameRecordCollection()
+        ..whiteName = r.whiteName
+        ..blackName = r.blackName
+        ..result = r.result
+        ..outcome = r.outcome
+        ..moves = r.moves
+        ..playedAt = r.playedAt
+        ..timeControlSeconds = r.timeControlSeconds,
+    ),
+  );
 
   @override
   Stream<List<GameRecord>> watchGames({int limit = 20}) => _isar
@@ -36,8 +36,10 @@ class IsarGameRepository implements GameRepository {
       .sortByPlayedAtDesc()
       .limit(limit)
       .watch(fireImmediately: true)
-      .map((rows) => rows
-          .map((c) => GameRecord(
+      .map(
+        (rows) => rows
+            .map(
+              (c) => GameRecord(
                 id: c.id,
                 whiteName: c.whiteName,
                 blackName: c.blackName,
@@ -46,8 +48,10 @@ class IsarGameRepository implements GameRepository {
                 moves: c.moves,
                 playedAt: c.playedAt,
                 timeControlSeconds: c.timeControlSeconds,
-              ))
-          .toList());
+              ),
+            )
+            .toList(),
+      );
 
   @override
   Future<void> clear() =>

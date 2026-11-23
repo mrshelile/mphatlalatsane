@@ -1,11 +1,11 @@
-import 'package:isar/isar.dart';
+import 'package:isar_community/isar.dart';
 import 'package:riverpod/riverpod.dart';
 
 import 'repositories/repositories.dart';
 
-/// Must be overridden in `main()` with the opened Isar instance.
+/// Must be overridden in `bootstrap()` with the opened Isar instance.
 final isarProvider = Provider<Isar>(
-  (ref) => throw UnimplementedError('Override isarProvider in main()'),
+  (ref) => throw UnimplementedError('Override isarProvider in bootstrap()'),
 );
 
 final gameRepositoryProvider = Provider<GameRepository>(
@@ -13,8 +13,10 @@ final gameRepositoryProvider = Provider<GameRepository>(
 );
 
 // Mock for now. Replace with API-backed implementations later.
-final profileRepositoryProvider =
-    Provider<ProfileRepository>((ref) => MockProfileRepository());
+final profileRepositoryProvider = Provider<ProfileRepository>(
+  (ref) => MockProfileRepository(),
+);
 
-final walletRepositoryProvider =
-    Provider<WalletRepository>((ref) => MockWalletRepository());
+final walletRepositoryProvider = Provider<WalletRepository>(
+  (ref) => MockWalletRepository(),
+);

@@ -1,6 +1,6 @@
-import 'package:mphatlalatsane/app/app.dart';
+import 'package:mphatlalatsane/bl_presentation/app.dart';
 import 'package:mphatlalatsane/bootstrap.dart';
 
 Future<void> main() async {
-  await bootstrap(() => const App());
+  await bootstrap(() => const MphApp());
 }

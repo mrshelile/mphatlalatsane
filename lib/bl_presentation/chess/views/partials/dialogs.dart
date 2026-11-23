@@ -9,16 +9,16 @@ import '../../controllers/chess_controller.dart';
 import 'piece_glyph.dart';
 
 String outcomeText(GameOutcome o) => switch (o) {
-      GameOutcome.checkmate => 'by checkmate',
-      GameOutcome.timeout => 'on time',
-      GameOutcome.resignation => 'by resignation',
-      GameOutcome.stalemate => 'Stalemate',
-      GameOutcome.insufficientMaterial => 'Insufficient material',
-      GameOutcome.fiftyMove => 'Fifty-move rule',
-      GameOutcome.repetition => 'Threefold repetition',
-      GameOutcome.drawAgreed => 'Draw by agreement',
-      GameOutcome.ongoing => '',
-    };
+  GameOutcome.checkmate => 'by checkmate',
+  GameOutcome.timeout => 'on time',
+  GameOutcome.resignation => 'by resignation',
+  GameOutcome.stalemate => 'Stalemate',
+  GameOutcome.insufficientMaterial => 'Insufficient material',
+  GameOutcome.fiftyMove => 'Fifty-move rule',
+  GameOutcome.repetition => 'Threefold repetition',
+  GameOutcome.drawAgreed => 'Draw by agreement',
+  GameOutcome.ongoing => '',
+};
 
 Future<PieceType?> showPromotionDialog(BuildContext context, PieceColor color) {
   return showDialog<PieceType>(
@@ -33,7 +33,7 @@ Future<PieceType?> showPromotionDialog(BuildContext context, PieceColor color) {
             PieceType.queen,
             PieceType.rook,
             PieceType.bishop,
-            PieceType.knight
+            PieceType.knight,
           ])
             InkWell(
               borderRadius: BorderRadius.circular(12),
@@ -66,7 +66,9 @@ Future<void> showGameOverDialog(BuildContext context, WidgetRef ref) {
       content: Text(outcomeText(s.outcome)),
       actions: [
         TextButton(
-            onPressed: () => Navigator.pop(ctx), child: const Text('Review')),
+          onPressed: () => Navigator.pop(ctx),
+          child: const Text('Review'),
+        ),
         TextButton(
           onPressed: () {
             Navigator.pop(ctx);
@@ -87,8 +89,12 @@ Future<void> showGameOverDialog(BuildContext context, WidgetRef ref) {
   );
 }
 
-Future<bool> confirm(BuildContext context, String title, String body,
-    {String yes = 'Yes'}) async {
+Future<bool> confirm(
+  BuildContext context,
+  String title,
+  String body, {
+  String yes = 'Yes',
+}) async {
   final r = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
@@ -96,8 +102,9 @@ Future<bool> confirm(BuildContext context, String title, String body,
       content: Text(body),
       actions: [
         TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel')),
+          onPressed: () => Navigator.pop(ctx, false),
+          child: const Text('Cancel'),
+        ),
         FilledButton(
           style: FilledButton.styleFrom(minimumSize: const Size(90, 44)),
           onPressed: () => Navigator.pop(ctx, true),

@@ -2,6 +2,14 @@ import 'package:flutter/material.dart';
 
 /// Brand colours taken from the MPHATLALATSANE logo.
 abstract final class MphColors {
+  static const cream = Color(0xFFF4EBDD);
+  static const ochre = Color(0xFFC8892B);
+  static const clay = Color(0xFF9C3D2E);
+  static const darkBackground = Color(0xFF0B1728);
+  static const darkSurface = Color(0xFF15243A);
+  static const darkBoardLight = Color(0xFFAFC1DA);
+  static const darkBoardDark = Color(0xFF385270);
+
   /// Navy of the "M" and wordmark.
   static const navy = Color(0xFF073464);
   static const navyDeep = Color(0xFF0A2A5C);

@@ -35,6 +35,10 @@ migrate_working_dir/
 .pub-cache/
 .pub/
 build/
+android/build/
+android/local.properties
+android/.gradle/
+**/.dart_tool/
 flutter_*.png
 linked_*.ds
 unlinked.ds

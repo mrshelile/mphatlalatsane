@@ -58,6 +58,59 @@ abstract final class MphTheme {
       ),
     );
   }
+
+  static ThemeData dark() {
+    final scheme = ColorScheme.fromSeed(
+      seedColor: MphColors.navy,
+      brightness: Brightness.dark,
+    ).copyWith(
+      primary: const Color(0xFF8FB8E8),
+      onPrimary: MphColors.ink,
+      secondary: const Color(0xFF78BDA5),
+      onSecondary: MphColors.ink,
+      tertiary: const Color(0xFFE36A70),
+      onTertiary: MphColors.ink,
+      surface: const Color(0xFF15243A),
+      onSurface: Colors.white,
+      error: const Color(0xFFE36A70),
+    );
+
+    return ThemeData(
+      useMaterial3: true,
+      colorScheme: scheme,
+      scaffoldBackgroundColor: const Color(0xFF0B1728),
+      appBarTheme: const AppBarTheme(
+        backgroundColor: Color(0xFF102D50),
+        foregroundColor: Colors.white,
+        elevation: 0,
+        centerTitle: true,
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: MphColors.green,
+          foregroundColor: Colors.white,
+          minimumSize: const Size.fromHeight(52),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        ),
+      ),
+      chipTheme: const ChipThemeData(
+        selectedColor: Color(0xFF8FB8E8),
+        labelStyle: TextStyle(
+          fontWeight: FontWeight.w600,
+          color: Colors.white,
+        ),
+      ),
+      navigationBarTheme: const NavigationBarThemeData(
+        backgroundColor: Color(0xFF15243A),
+        indicatorColor: Color(0x338FB8E8),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        isDense: true,
+      ),
+    );
+  }
 }
 
 /// Standard rounded white card decoration used across screens.

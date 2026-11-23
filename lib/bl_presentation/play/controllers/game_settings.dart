@@ -12,6 +12,9 @@ abstract class GameSettings with _$GameSettings {
     /// 0 = untimed.
     @Default(10) int timeMinutes,
 
+    /// Seconds added after every move.
+    @Default(0) int incrementSeconds,
+
     /// Rotate black's pieces 180° so the player sitting opposite reads them.
     @Default(true) bool rotateBlackPieces,
   }) = _GameSettings;
@@ -21,14 +24,19 @@ class GameSettingsController extends Notifier<GameSettings> {
   @override
   GameSettings build() => const GameSettings();
 
-  void setWhiteName(String v) =>
-      state = state.copyWith(whiteName: v.trim().isEmpty ? 'Player 1' : v.trim());
-  void setBlackName(String v) =>
-      state = state.copyWith(blackName: v.trim().isEmpty ? 'Player 2' : v.trim());
+  void setWhiteName(String v) => state = state.copyWith(
+    whiteName: v.trim().isEmpty ? 'Player 1' : v.trim(),
+  );
+  void setBlackName(String v) => state = state.copyWith(
+    blackName: v.trim().isEmpty ? 'Player 2' : v.trim(),
+  );
   void setTime(int minutes) => state = state.copyWith(timeMinutes: minutes);
+  void setIncrement(int seconds) =>
+      state = state.copyWith(incrementSeconds: seconds);
   void setRotateBlack(bool v) => state = state.copyWith(rotateBlackPieces: v);
 }
 
 final gameSettingsProvider =
     NotifierProvider<GameSettingsController, GameSettings>(
-        GameSettingsController.new);
+      GameSettingsController.new,
+    );

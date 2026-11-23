@@ -22,13 +22,15 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state, child) =>
             MainShell(location: state.uri.path, child: child),
         routes: [
+          GoRoute(path: AppRoutes.play, builder: (_, __) => const HomeScreen()),
           GoRoute(
-              path: AppRoutes.play, builder: (_, __) => const HomeScreen()),
+            path: AppRoutes.wallet,
+            builder: (_, __) => const WalletScreen(),
+          ),
           GoRoute(
-              path: AppRoutes.wallet, builder: (_, __) => const WalletScreen()),
-          GoRoute(
-              path: AppRoutes.profile,
-              builder: (_, __) => const ProfileScreen()),
+            path: AppRoutes.profile,
+            builder: (_, __) => const ProfileScreen(),
+          ),
         ],
       ),
       GoRoute(path: AppRoutes.chess, builder: (_, __) => const ChessScreen()),

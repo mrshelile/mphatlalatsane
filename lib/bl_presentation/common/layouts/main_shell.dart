@@ -10,9 +10,18 @@ class MainShell extends StatelessWidget {
   final Widget child;
 
   static const _tabs = [
-    (AppRoutes.play, Icons.sports_esports_outlined, Icons.sports_esports, 'Play'),
-    (AppRoutes.wallet, Icons.account_balance_wallet_outlined,
-        Icons.account_balance_wallet, 'Wallet'),
+    (
+      AppRoutes.play,
+      Icons.sports_esports_outlined,
+      Icons.sports_esports,
+      'Play',
+    ),
+    (
+      AppRoutes.wallet,
+      Icons.account_balance_wallet_outlined,
+      Icons.account_balance_wallet,
+      'Wallet',
+    ),
     (AppRoutes.profile, Icons.person_outline, Icons.person, 'Profile'),
   ];
 

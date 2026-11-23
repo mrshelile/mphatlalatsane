@@ -7,14 +7,14 @@ part of 'game_record_collection.dart';
 // **************************************************************************
 
 // coverage:ignore-file
-// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
+// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types, experimental_member_use
 
 extension GetGameRecordCollectionCollection on Isar {
   IsarCollection<GameRecordCollection> get gameRecordCollections =>
       this.collection();
 }
 
-const GameRecordCollectionSchema = CollectionSchema(
+const CollectionSchema<GameRecordCollection> GameRecordCollectionSchema = CollectionSchema(
   name: r'GameRecordCollection',
   id: -416901037234782110,
   properties: {
@@ -23,26 +23,14 @@ const GameRecordCollectionSchema = CollectionSchema(
       name: r'blackName',
       type: IsarType.string,
     ),
-    r'moves': PropertySchema(
-      id: 1,
-      name: r'moves',
-      type: IsarType.stringList,
-    ),
-    r'outcome': PropertySchema(
-      id: 2,
-      name: r'outcome',
-      type: IsarType.string,
-    ),
+    r'moves': PropertySchema(id: 1, name: r'moves', type: IsarType.stringList),
+    r'outcome': PropertySchema(id: 2, name: r'outcome', type: IsarType.string),
     r'playedAt': PropertySchema(
       id: 3,
       name: r'playedAt',
       type: IsarType.dateTime,
     ),
-    r'result': PropertySchema(
-      id: 4,
-      name: r'result',
-      type: IsarType.string,
-    ),
+    r'result': PropertySchema(id: 4, name: r'result', type: IsarType.string),
     r'timeControlSeconds': PropertySchema(
       id: 5,
       name: r'timeControlSeconds',
@@ -52,8 +40,9 @@ const GameRecordCollectionSchema = CollectionSchema(
       id: 6,
       name: r'whiteName',
       type: IsarType.string,
-    )
+    ),
   },
+
   estimateSize: _gameRecordCollectionEstimateSize,
   serialize: _gameRecordCollectionSerialize,
   deserialize: _gameRecordCollectionDeserialize,
@@ -62,10 +51,11 @@ const GameRecordCollectionSchema = CollectionSchema(
   indexes: {},
   links: {},
   embeddedSchemas: {},
+
   getId: _gameRecordCollectionGetId,
   getLinks: _gameRecordCollectionGetLinks,
   attach: _gameRecordCollectionAttach,
-  version: '3.1.0+1',
+  version: '3.4.1',
 );
 
 int _gameRecordCollectionEstimateSize(
@@ -152,19 +142,23 @@ Id _gameRecordCollectionGetId(GameRecordCollection object) {
 }
 
 List<IsarLinkBase<dynamic>> _gameRecordCollectionGetLinks(
-    GameRecordCollection object) {
+  GameRecordCollection object,
+) {
   return [];
 }
 
 void _gameRecordCollectionAttach(
-    IsarCollection<dynamic> col, Id id, GameRecordCollection object) {
+  IsarCollection<dynamic> col,
+  Id id,
+  GameRecordCollection object,
+) {
   object.id = id;
 }
 
 extension GameRecordCollectionQueryWhereSort
     on QueryBuilder<GameRecordCollection, GameRecordCollection, QWhere> {
   QueryBuilder<GameRecordCollection, GameRecordCollection, QAfterWhere>
-      anyId() {
+  anyId() {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(const IdWhereClause.any());
     });
@@ -174,17 +168,14 @@ extension GameRecordCollectionQueryWhereSort
 extension GameRecordCollectionQueryWhere
     on QueryBuilder<GameRecordCollection, GameRecordCollection, QWhereClause> {
   QueryBuilder<GameRecordCollection, GameRecordCollection, QAfterWhereClause>
-      idEqualTo(Id id) {
+  idEqualTo(Id id) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(
-        lower: id,
-        upper: id,
-      ));
+      return query.addWhereClause(IdWhereClause.between(lower: id, upper: id));
     });
   }
 
   QueryBuilder<GameRecordCollection, GameRecordCollection, QAfterWhereClause>
-      idNotEqualTo(Id id) {
+  idNotEqualTo(Id id) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
@@ -207,7 +198,7 @@ extension GameRecordCollectionQueryWhere
   }
 
   QueryBuilder<GameRecordCollection, GameRecordCollection, QAfterWhereClause>
-      idGreaterThan(Id id, {bool include = false}) {
+  idGreaterThan(Id id, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IdWhereClause.greaterThan(lower: id, includeLower: include),
@@ -216,7 +207,7 @@ extension GameRecordCollectionQueryWhere
   }
 
   QueryBuilder<GameRecordCollection, GameRecordCollection, QAfterWhereClause>
-      idLessThan(Id id, {bool include = false}) {
+  idLessThan(Id id, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IdWhereClause.lessThan(upper: id, includeUpper: include),
@@ -225,73 +216,99 @@ extension GameRecordCollectionQueryWhere
   }
 
   QueryBuilder<GameRecordCollection, GameRecordCollection, QAfterWhereClause>
-      idBetween(
+  idBetween(
     Id lowerId,
     Id upperId, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(
-        lower: lowerId,
-        includeLower: includeLower,
-        upper: upperId,
-        includeUpper: includeUpper,
-      ));
+      return query.addWhereClause(
+        IdWhereClause.between(
+          lower: lowerId,
+          includeLower: includeLower,
+          upper: upperId,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 }
 
-extension GameRecordCollectionQueryFilter on QueryBuilder<GameRecordCollection,
-    GameRecordCollection, QFilterCondition> {
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> blackNameEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+extension GameRecordCollectionQueryFilter
+    on
+        QueryBuilder<
+          GameRecordCollection,
+          GameRecordCollection,
+          QFilterCondition
+        > {
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  blackNameEqualTo(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'blackName',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'blackName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> blackNameGreaterThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'blackName',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> blackNameLessThan(
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  blackNameGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'blackName',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'blackName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> blackNameBetween(
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  blackNameLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'blackName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  blackNameBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -299,193 +316,251 @@ extension GameRecordCollectionQueryFilter on QueryBuilder<GameRecordCollection,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'blackName',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'blackName',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> blackNameStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  blackNameStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'blackName',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'blackName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> blackNameEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  blackNameEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'blackName',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'blackName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-          QAfterFilterCondition>
-      blackNameContains(String value, {bool caseSensitive = true}) {
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  blackNameContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'blackName',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'blackName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-          QAfterFilterCondition>
-      blackNameMatches(String pattern, {bool caseSensitive = true}) {
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  blackNameMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'blackName',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'blackName',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> blackNameIsEmpty() {
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  blackNameIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'blackName',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'blackName', value: ''),
+      );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> blackNameIsNotEmpty() {
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  blackNameIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'blackName',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'blackName', value: ''),
+      );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> idEqualTo(Id value) {
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  idEqualTo(Id value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'id', value: value),
+      );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> idGreaterThan(
-    Id value, {
-    bool include = false,
-  }) {
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  idGreaterThan(Id value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'id',
+          value: value,
+        ),
+      );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> idLessThan(
-    Id value, {
-    bool include = false,
-  }) {
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  idLessThan(Id value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'id',
+          value: value,
+        ),
+      );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> idBetween(
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  idBetween(
     Id lower,
     Id upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'id',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'id',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> movesElementEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  movesElementEqualTo(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'moves',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'moves',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> movesElementGreaterThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'moves',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> movesElementLessThan(
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  movesElementGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'moves',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'moves',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> movesElementBetween(
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  movesElementLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'moves',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  movesElementBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -493,162 +568,174 @@ extension GameRecordCollectionQueryFilter on QueryBuilder<GameRecordCollection,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'moves',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> movesElementStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'moves',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> movesElementEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'moves',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-          QAfterFilterCondition>
-      movesElementContains(String value, {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'moves',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-          QAfterFilterCondition>
-      movesElementMatches(String pattern, {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'moves',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> movesElementIsEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'moves',
-        value: '',
-      ));
-    });
-  }
-
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> movesElementIsNotEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'moves',
-        value: '',
-      ));
-    });
-  }
-
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> movesLengthEqualTo(int length) {
-    return QueryBuilder.apply(this, (query) {
-      return query.listLength(
-        r'moves',
-        length,
-        true,
-        length,
-        true,
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'moves',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
       );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> movesIsEmpty() {
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  movesElementStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.listLength(
-        r'moves',
-        0,
-        true,
-        0,
-        true,
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'moves',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
       );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> movesIsNotEmpty() {
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  movesElementEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.listLength(
-        r'moves',
-        0,
-        false,
-        999999,
-        true,
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'moves',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
       );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> movesLengthLessThan(
-    int length, {
-    bool include = false,
-  }) {
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  movesElementContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.listLength(
-        r'moves',
-        0,
-        true,
-        length,
-        include,
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'moves',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
       );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> movesLengthGreaterThan(
-    int length, {
-    bool include = false,
-  }) {
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  movesElementMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.listLength(
-        r'moves',
-        length,
-        include,
-        999999,
-        true,
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'moves',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
       );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> movesLengthBetween(
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  movesElementIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'moves', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  movesElementIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'moves', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  movesLengthEqualTo(int length) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(r'moves', length, true, length, true);
+    });
+  }
+
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  movesIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(r'moves', 0, true, 0, true);
+    });
+  }
+
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  movesIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(r'moves', 0, false, 999999, true);
+    });
+  }
+
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  movesLengthLessThan(int length, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(r'moves', 0, true, length, include);
+    });
+  }
+
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  movesLengthGreaterThan(int length, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(r'moves', length, include, 999999, true);
+    });
+  }
+
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  movesLengthBetween(
     int lower,
     int upper, {
     bool includeLower = true,
@@ -665,54 +752,73 @@ extension GameRecordCollectionQueryFilter on QueryBuilder<GameRecordCollection,
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> outcomeEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  outcomeEqualTo(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'outcome',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'outcome',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> outcomeGreaterThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'outcome',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> outcomeLessThan(
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  outcomeGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'outcome',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'outcome',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> outcomeBetween(
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  outcomeLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'outcome',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  outcomeBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -720,193 +826,251 @@ extension GameRecordCollectionQueryFilter on QueryBuilder<GameRecordCollection,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'outcome',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'outcome',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> outcomeStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  outcomeStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'outcome',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'outcome',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> outcomeEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  outcomeEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'outcome',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'outcome',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-          QAfterFilterCondition>
-      outcomeContains(String value, {bool caseSensitive = true}) {
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  outcomeContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'outcome',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'outcome',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-          QAfterFilterCondition>
-      outcomeMatches(String pattern, {bool caseSensitive = true}) {
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  outcomeMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'outcome',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'outcome',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> outcomeIsEmpty() {
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  outcomeIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'outcome',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'outcome', value: ''),
+      );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> outcomeIsNotEmpty() {
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  outcomeIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'outcome',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'outcome', value: ''),
+      );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> playedAtEqualTo(DateTime value) {
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  playedAtEqualTo(DateTime value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'playedAt',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'playedAt', value: value),
+      );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> playedAtGreaterThan(
-    DateTime value, {
-    bool include = false,
-  }) {
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  playedAtGreaterThan(DateTime value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'playedAt',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'playedAt',
+          value: value,
+        ),
+      );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> playedAtLessThan(
-    DateTime value, {
-    bool include = false,
-  }) {
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  playedAtLessThan(DateTime value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'playedAt',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'playedAt',
+          value: value,
+        ),
+      );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> playedAtBetween(
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  playedAtBetween(
     DateTime lower,
     DateTime upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'playedAt',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'playedAt',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> resultEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  resultEqualTo(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'result',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'result',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> resultGreaterThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'result',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> resultLessThan(
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  resultGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'result',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'result',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> resultBetween(
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  resultLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'result',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  resultBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -914,193 +1078,251 @@ extension GameRecordCollectionQueryFilter on QueryBuilder<GameRecordCollection,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'result',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'result',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> resultStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  resultStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'result',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'result',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> resultEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  resultEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'result',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'result',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-          QAfterFilterCondition>
-      resultContains(String value, {bool caseSensitive = true}) {
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  resultContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'result',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'result',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-          QAfterFilterCondition>
-      resultMatches(String pattern, {bool caseSensitive = true}) {
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  resultMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'result',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'result',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> resultIsEmpty() {
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  resultIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'result',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'result', value: ''),
+      );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> resultIsNotEmpty() {
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  resultIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'result',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'result', value: ''),
+      );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> timeControlSecondsEqualTo(int value) {
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  timeControlSecondsEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'timeControlSeconds',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'timeControlSeconds', value: value),
+      );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> timeControlSecondsGreaterThan(
-    int value, {
-    bool include = false,
-  }) {
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  timeControlSecondsGreaterThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'timeControlSeconds',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'timeControlSeconds',
+          value: value,
+        ),
+      );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> timeControlSecondsLessThan(
-    int value, {
-    bool include = false,
-  }) {
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  timeControlSecondsLessThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'timeControlSeconds',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'timeControlSeconds',
+          value: value,
+        ),
+      );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> timeControlSecondsBetween(
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  timeControlSecondsBetween(
     int lower,
     int upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'timeControlSeconds',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'timeControlSeconds',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> whiteNameEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  whiteNameEqualTo(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'whiteName',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'whiteName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> whiteNameGreaterThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'whiteName',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> whiteNameLessThan(
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  whiteNameGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'whiteName',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'whiteName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> whiteNameBetween(
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  whiteNameLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'whiteName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  whiteNameBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -1108,177 +1330,211 @@ extension GameRecordCollectionQueryFilter on QueryBuilder<GameRecordCollection,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'whiteName',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'whiteName',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> whiteNameStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  whiteNameStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'whiteName',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'whiteName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> whiteNameEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  whiteNameEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'whiteName',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'whiteName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-          QAfterFilterCondition>
-      whiteNameContains(String value, {bool caseSensitive = true}) {
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  whiteNameContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'whiteName',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'whiteName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-          QAfterFilterCondition>
-      whiteNameMatches(String pattern, {bool caseSensitive = true}) {
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  whiteNameMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'whiteName',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'whiteName',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> whiteNameIsEmpty() {
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  whiteNameIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'whiteName',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'whiteName', value: ''),
+      );
     });
   }
 
-  QueryBuilder<GameRecordCollection, GameRecordCollection,
-      QAfterFilterCondition> whiteNameIsNotEmpty() {
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  whiteNameIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'whiteName',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'whiteName', value: ''),
+      );
     });
   }
 }
 
-extension GameRecordCollectionQueryObject on QueryBuilder<GameRecordCollection,
-    GameRecordCollection, QFilterCondition> {}
+extension GameRecordCollectionQueryObject
+    on
+        QueryBuilder<
+          GameRecordCollection,
+          GameRecordCollection,
+          QFilterCondition
+        > {}
 
-extension GameRecordCollectionQueryLinks on QueryBuilder<GameRecordCollection,
-    GameRecordCollection, QFilterCondition> {}
+extension GameRecordCollectionQueryLinks
+    on
+        QueryBuilder<
+          GameRecordCollection,
+          GameRecordCollection,
+          QFilterCondition
+        > {}
 
 extension GameRecordCollectionQuerySortBy
     on QueryBuilder<GameRecordCollection, GameRecordCollection, QSortBy> {
   QueryBuilder<GameRecordCollection, GameRecordCollection, QAfterSortBy>
-      sortByBlackName() {
+  sortByBlackName() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'blackName', Sort.asc);
     });
   }
 
   QueryBuilder<GameRecordCollection, GameRecordCollection, QAfterSortBy>
-      sortByBlackNameDesc() {
+  sortByBlackNameDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'blackName', Sort.desc);
     });
   }
 
   QueryBuilder<GameRecordCollection, GameRecordCollection, QAfterSortBy>
-      sortByOutcome() {
+  sortByOutcome() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'outcome', Sort.asc);
     });
   }
 
   QueryBuilder<GameRecordCollection, GameRecordCollection, QAfterSortBy>
-      sortByOutcomeDesc() {
+  sortByOutcomeDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'outcome', Sort.desc);
     });
   }
 
   QueryBuilder<GameRecordCollection, GameRecordCollection, QAfterSortBy>
-      sortByPlayedAt() {
+  sortByPlayedAt() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'playedAt', Sort.asc);
     });
   }
 
   QueryBuilder<GameRecordCollection, GameRecordCollection, QAfterSortBy>
-      sortByPlayedAtDesc() {
+  sortByPlayedAtDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'playedAt', Sort.desc);
     });
   }
 
   QueryBuilder<GameRecordCollection, GameRecordCollection, QAfterSortBy>
-      sortByResult() {
+  sortByResult() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'result', Sort.asc);
     });
   }
 
   QueryBuilder<GameRecordCollection, GameRecordCollection, QAfterSortBy>
-      sortByResultDesc() {
+  sortByResultDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'result', Sort.desc);
     });
   }
 
   QueryBuilder<GameRecordCollection, GameRecordCollection, QAfterSortBy>
-      sortByTimeControlSeconds() {
+  sortByTimeControlSeconds() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'timeControlSeconds', Sort.asc);
     });
   }
 
   QueryBuilder<GameRecordCollection, GameRecordCollection, QAfterSortBy>
-      sortByTimeControlSecondsDesc() {
+  sortByTimeControlSecondsDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'timeControlSeconds', Sort.desc);
     });
   }
 
   QueryBuilder<GameRecordCollection, GameRecordCollection, QAfterSortBy>
-      sortByWhiteName() {
+  sortByWhiteName() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'whiteName', Sort.asc);
     });
   }
 
   QueryBuilder<GameRecordCollection, GameRecordCollection, QAfterSortBy>
-      sortByWhiteNameDesc() {
+  sortByWhiteNameDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'whiteName', Sort.desc);
     });
@@ -1288,98 +1544,98 @@ extension GameRecordCollectionQuerySortBy
 extension GameRecordCollectionQuerySortThenBy
     on QueryBuilder<GameRecordCollection, GameRecordCollection, QSortThenBy> {
   QueryBuilder<GameRecordCollection, GameRecordCollection, QAfterSortBy>
-      thenByBlackName() {
+  thenByBlackName() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'blackName', Sort.asc);
     });
   }
 
   QueryBuilder<GameRecordCollection, GameRecordCollection, QAfterSortBy>
-      thenByBlackNameDesc() {
+  thenByBlackNameDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'blackName', Sort.desc);
     });
   }
 
   QueryBuilder<GameRecordCollection, GameRecordCollection, QAfterSortBy>
-      thenById() {
+  thenById() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'id', Sort.asc);
     });
   }
 
   QueryBuilder<GameRecordCollection, GameRecordCollection, QAfterSortBy>
-      thenByIdDesc() {
+  thenByIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'id', Sort.desc);
     });
   }
 
   QueryBuilder<GameRecordCollection, GameRecordCollection, QAfterSortBy>
-      thenByOutcome() {
+  thenByOutcome() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'outcome', Sort.asc);
     });
   }
 
   QueryBuilder<GameRecordCollection, GameRecordCollection, QAfterSortBy>
-      thenByOutcomeDesc() {
+  thenByOutcomeDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'outcome', Sort.desc);
     });
   }
 
   QueryBuilder<GameRecordCollection, GameRecordCollection, QAfterSortBy>
-      thenByPlayedAt() {
+  thenByPlayedAt() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'playedAt', Sort.asc);
     });
   }
 
   QueryBuilder<GameRecordCollection, GameRecordCollection, QAfterSortBy>
-      thenByPlayedAtDesc() {
+  thenByPlayedAtDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'playedAt', Sort.desc);
     });
   }
 
   QueryBuilder<GameRecordCollection, GameRecordCollection, QAfterSortBy>
-      thenByResult() {
+  thenByResult() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'result', Sort.asc);
     });
   }
 
   QueryBuilder<GameRecordCollection, GameRecordCollection, QAfterSortBy>
-      thenByResultDesc() {
+  thenByResultDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'result', Sort.desc);
     });
   }
 
   QueryBuilder<GameRecordCollection, GameRecordCollection, QAfterSortBy>
-      thenByTimeControlSeconds() {
+  thenByTimeControlSeconds() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'timeControlSeconds', Sort.asc);
     });
   }
 
   QueryBuilder<GameRecordCollection, GameRecordCollection, QAfterSortBy>
-      thenByTimeControlSecondsDesc() {
+  thenByTimeControlSecondsDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'timeControlSeconds', Sort.desc);
     });
   }
 
   QueryBuilder<GameRecordCollection, GameRecordCollection, QAfterSortBy>
-      thenByWhiteName() {
+  thenByWhiteName() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'whiteName', Sort.asc);
     });
   }
 
   QueryBuilder<GameRecordCollection, GameRecordCollection, QAfterSortBy>
-      thenByWhiteNameDesc() {
+  thenByWhiteNameDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'whiteName', Sort.desc);
     });
@@ -1389,57 +1645,62 @@ extension GameRecordCollectionQuerySortThenBy
 extension GameRecordCollectionQueryWhereDistinct
     on QueryBuilder<GameRecordCollection, GameRecordCollection, QDistinct> {
   QueryBuilder<GameRecordCollection, GameRecordCollection, QDistinct>
-      distinctByBlackName({bool caseSensitive = true}) {
+  distinctByBlackName({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'blackName', caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<GameRecordCollection, GameRecordCollection, QDistinct>
-      distinctByMoves() {
+  distinctByMoves() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'moves');
     });
   }
 
   QueryBuilder<GameRecordCollection, GameRecordCollection, QDistinct>
-      distinctByOutcome({bool caseSensitive = true}) {
+  distinctByOutcome({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'outcome', caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<GameRecordCollection, GameRecordCollection, QDistinct>
-      distinctByPlayedAt() {
+  distinctByPlayedAt() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'playedAt');
     });
   }
 
   QueryBuilder<GameRecordCollection, GameRecordCollection, QDistinct>
-      distinctByResult({bool caseSensitive = true}) {
+  distinctByResult({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'result', caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<GameRecordCollection, GameRecordCollection, QDistinct>
-      distinctByTimeControlSeconds() {
+  distinctByTimeControlSeconds() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'timeControlSeconds');
     });
   }
 
   QueryBuilder<GameRecordCollection, GameRecordCollection, QDistinct>
-      distinctByWhiteName({bool caseSensitive = true}) {
+  distinctByWhiteName({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'whiteName', caseSensitive: caseSensitive);
     });
   }
 }
 
-extension GameRecordCollectionQueryProperty on QueryBuilder<
-    GameRecordCollection, GameRecordCollection, QQueryProperty> {
+extension GameRecordCollectionQueryProperty
+    on
+        QueryBuilder<
+          GameRecordCollection,
+          GameRecordCollection,
+          QQueryProperty
+        > {
   QueryBuilder<GameRecordCollection, int, QQueryOperations> idProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'id');
@@ -1447,49 +1708,49 @@ extension GameRecordCollectionQueryProperty on QueryBuilder<
   }
 
   QueryBuilder<GameRecordCollection, String, QQueryOperations>
-      blackNameProperty() {
+  blackNameProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'blackName');
     });
   }
 
   QueryBuilder<GameRecordCollection, List<String>, QQueryOperations>
-      movesProperty() {
+  movesProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'moves');
     });
   }
 
   QueryBuilder<GameRecordCollection, String, QQueryOperations>
-      outcomeProperty() {
+  outcomeProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'outcome');
     });
   }
 
   QueryBuilder<GameRecordCollection, DateTime, QQueryOperations>
-      playedAtProperty() {
+  playedAtProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'playedAt');
     });
   }
 
   QueryBuilder<GameRecordCollection, String, QQueryOperations>
-      resultProperty() {
+  resultProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'result');
     });
   }
 
   QueryBuilder<GameRecordCollection, int, QQueryOperations>
-      timeControlSecondsProperty() {
+  timeControlSecondsProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'timeControlSeconds');
     });
   }
 
   QueryBuilder<GameRecordCollection, String, QQueryOperations>
-      whiteNameProperty() {
+  whiteNameProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'whiteName');
     });

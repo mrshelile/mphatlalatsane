@@ -3,10 +3,9 @@ import java.io.FileInputStream
 
 plugins {
     id("com.android.application")
-    id("kotlin-android")
+    id("org.jetbrains.kotlin.android")
     id("dev.flutter.flutter-gradle-plugin")
 }
-
 val keystoreProperties = Properties()
 val keystorePropertiesFile = rootProject.file("key.properties")
 if (keystorePropertiesFile.exists()) {
@@ -14,6 +13,8 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
+    // Keep this existing namespace unless the app is already published; renaming
+    // would change the package identity for existing installations.
     namespace = "ls.co.codeburst.mpatlalatsane"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
@@ -40,17 +41,26 @@ android {
 
     signingConfigs {
         create("release") {
-            if (System.getenv("ANDROID_KEYSTORE_PATH") != null) {
-                storeFile = file(System.getenv("ANDROID_KEYSTORE_PATH"))
+            val envStore = System.getenv("ANDROID_KEYSTORE_PATH")
+            val hasEnvSigning = envStore != null &&
+                System.getenv("ANDROID_KEYSTORE_ALIAS") != null &&
+                System.getenv("ANDROID_KEYSTORE_PASSWORD") != null &&
+                System.getenv("ANDROID_KEYSTORE_PRIVATE_KEY_PASSWORD") != null
+            val hasPropertiesSigning = keystoreProperties["storeFile"] != null &&
+                keystoreProperties["keyAlias"] != null &&
+                keystoreProperties["keyPassword"] != null &&
+                keystoreProperties["storePassword"] != null
+
+            if (hasEnvSigning) {
+                storeFile = file(envStore!!)
                 keyAlias = System.getenv("ANDROID_KEYSTORE_ALIAS")
                 keyPassword = System.getenv("ANDROID_KEYSTORE_PRIVATE_KEY_PASSWORD")
                 storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
-                
-            } else {
-                keyAlias = keystoreProperties["keyAlias"] as String?
-                keyPassword = keystoreProperties["keyPassword"] as String?
-                storeFile = keystoreProperties["storeFile"]?.let { file(it) }
-                storePassword = keystoreProperties["storePassword"] as String?
+            } else if (hasPropertiesSigning) {
+                keyAlias = keystoreProperties["keyAlias"] as String
+                keyPassword = keystoreProperties["keyPassword"] as String
+                storeFile = file(keystoreProperties["storeFile"] as String)
+                storePassword = keystoreProperties["storePassword"] as String
             }
         }
     }
@@ -91,8 +101,4 @@ android {
 
 flutter {
     source = "../.."
-}
-
-dependencies {
-    implementation("org.jetbrains.kotlin:kotlin-stdlib:2.2.10")
 }
