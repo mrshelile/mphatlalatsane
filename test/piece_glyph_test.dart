@@ -23,7 +23,7 @@ void main() {
       ),
     );
 
-    expect(find.byType(CustomPaint), findsNWidgets(PieceType.values.length));
+    expect(find.byType(PieceGlyph), findsNWidgets(PieceType.values.length));
     expect(find.byType(Image), findsNothing);
     expect(tester.takeException(), isNull);
   });
