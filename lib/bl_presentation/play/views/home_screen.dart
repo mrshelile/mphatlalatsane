@@ -2,6 +2,7 @@ import 'package:core/core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mphatlalatsane/l10n/l10n.dart';
 
 import '../../common/routing/router.dart';
 import '../controllers/game_settings.dart';
@@ -14,12 +15,13 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(gameSettingsProvider);
     final palette = Theme.of(context).extension<MphPalette>()!;
+    final l10n = context.l10n;
     final time = settings.timeMinutes == 0
-        ? 'Untimed'
-        : '${settings.timeMinutes} min';
+        ? l10n.untimed
+        : l10n.minutesShort(settings.timeMinutes);
     final summary =
-        '$time  ·  +${settings.incrementSeconds}s  ·  '
-        '${settings.rotateBlackPieces ? 'Face-to-face' : 'Standard'}';
+        '$time  ·  ${l10n.secondsShort(settings.incrementSeconds)}  ·  '
+        '${settings.rotateBlackPieces ? l10n.faceToFace : l10n.standard}';
 
     return Scaffold(
       appBar: AppBar(
@@ -54,7 +56,7 @@ class HomeScreen extends ConsumerWidget {
                     ),
                   ),
                   Text(
-                    'Where strategy meets culture',
+                    l10n.appTagline,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
@@ -68,7 +70,7 @@ class HomeScreen extends ConsumerWidget {
         ),
         actions: [
           IconButton(
-            tooltip: 'Profile',
+            tooltip: l10n.profile,
             onPressed: () => context.push(AppRoutes.profile),
             icon: Icon(Icons.account_circle_outlined, color: palette.navy),
           ),
@@ -100,7 +102,7 @@ class HomeScreen extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'WELCOME',
+                            l10n.welcome,
                             style: Theme.of(context).textTheme.labelMedium
                                 ?.copyWith(
                                   color: palette.green,
@@ -110,7 +112,7 @@ class HomeScreen extends ConsumerWidget {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'Ready for a game?',
+                            l10n.readyForGame,
                             style: Theme.of(context).textTheme.headlineSmall
                                 ?.copyWith(fontWeight: FontWeight.w800),
                           ),
@@ -167,7 +169,7 @@ class HomeScreen extends ConsumerWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Play chess',
+                                  l10n.playChess,
                                   style: Theme.of(context).textTheme.titleLarge
                                       ?.copyWith(
                                         color: palette.cream,
@@ -176,7 +178,7 @@ class HomeScreen extends ConsumerWidget {
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  'Two players, one device',
+                                  l10n.twoPlayersOneDevice,
                                   style: Theme.of(context).textTheme.bodySmall
                                       ?.copyWith(
                                         color: Theme.of(context)
@@ -189,7 +191,7 @@ class HomeScreen extends ConsumerWidget {
                             ),
                           ),
                           IconButton(
-                            tooltip: 'Game setup',
+                            tooltip: l10n.gameSetup,
                             onPressed: () => _openSetup(context),
                             icon: Icon(
                               Icons.tune_rounded,
@@ -225,7 +227,7 @@ class HomeScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 14),
                       BlanketButton(
-                        label: 'Start a game',
+                        label: l10n.startAGame,
                         icon: Icons.arrow_forward_rounded,
                         variant: BlanketButtonVariant.heritage,
                         expand: true,
@@ -240,7 +242,7 @@ class HomeScreen extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(16, 24, 16, 4),
               sliver: SliverToBoxAdapter(
                 child: Text(
-                  'Your space',
+                  l10n.yourSpace,
                   style: Theme.of(context).textTheme.titleMedium
                       ?.copyWith(fontWeight: FontWeight.w800),
                 ),
@@ -252,29 +254,29 @@ class HomeScreen extends ConsumerWidget {
                 delegate: SliverChildListDelegate([
                   _QuickTile(
                     icon: Icons.history_rounded,
-                    label: 'History',
-                    status: 'Recent games',
+                    label: l10n.history,
+                    status: l10n.recentGames,
                     accent: palette.navy,
                     onTap: () => context.push(AppRoutes.history),
                   ),
                   _QuickTile(
                     icon: Icons.account_balance_wallet_outlined,
-                    label: 'Wallet',
-                    status: 'Balance & cards',
+                    label: l10n.wallet,
+                    status: l10n.balanceAndCards,
                     accent: palette.ochre,
                     onTap: () => context.push(AppRoutes.wallet),
                   ),
                   _QuickTile(
                     icon: Icons.person_outline_rounded,
-                    label: 'Profile',
-                    status: 'Rating & badges',
+                    label: l10n.profile,
+                    status: l10n.ratingAndBadges,
                     accent: palette.green,
                     onTap: () => context.push(AppRoutes.profile),
                   ),
                   _QuickTile(
                     icon: Icons.settings_outlined,
-                    label: 'Settings',
-                    status: 'Theme & feedback',
+                    label: l10n.settings,
+                    status: l10n.themeAndFeedback,
                     accent: palette.clay,
                     onTap: () => context.push(AppRoutes.settings),
                   ),
@@ -291,7 +293,7 @@ class HomeScreen extends ConsumerWidget {
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 24, 16, 10),
                 child: Text(
-                  'Coming soon',
+                  l10n.comingSoon,
                   style: Theme.of(context).textTheme.titleMedium
                       ?.copyWith(fontWeight: FontWeight.w800),
                 ),
@@ -303,19 +305,19 @@ class HomeScreen extends ConsumerWidget {
                 child: ListView(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(horizontal: 16),
-                  children: const [
+                  children: [
                     _ComingSoonTile(
                       icon: Icons.public_rounded,
-                      title: 'Online matchmaking',
+                      title: l10n.onlineMatchmaking,
                     ),
                     _ComingSoonTile(
                       icon: Icons.grid_on_rounded,
-                      title: 'Morabaraba',
+                      title: l10n.morabaraba,
                       morabaraba: true,
                     ),
                     _ComingSoonTile(
                       icon: Icons.emoji_events_outlined,
-                      title: 'Tournaments',
+                      title: l10n.tournaments,
                     ),
                   ],
                 ),

@@ -2,6 +2,7 @@ import 'package:core/core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mphatlalatsane/l10n/l10n.dart';
 
 import '../../common/routing/router.dart';
 import '../controllers/game_settings.dart';
@@ -14,6 +15,7 @@ class GameSetupSheet extends ConsumerWidget {
     final settings = ref.watch(gameSettingsProvider);
     final ctrl = ref.read(gameSettingsProvider.notifier);
     final palette = Theme.of(context).extension<MphPalette>()!;
+    final l10n = context.l10n;
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.only(
@@ -39,46 +41,43 @@ class GameSetupSheet extends ConsumerWidget {
               ),
               const SizedBox(height: 12),
               Text(
-                'Game setup',
+                l10n.gameSetup,
                 style: Theme.of(context).textTheme.titleLarge
                     ?.copyWith(fontWeight: FontWeight.w900),
               ),
               const SizedBox(height: 16),
-              const Text(
-                'Players',
-                style: TextStyle(fontWeight: FontWeight.w800),
-              ),
+              Text(l10n.players, style: TextStyle(fontWeight: FontWeight.w800)),
               const SizedBox(height: 8),
               TextFormField(
-                initialValue: settings.whiteName,
-                decoration: const InputDecoration(
-                  labelText: 'Player 1 (White)',
+                initialValue: localizedPlayerName(context, settings.whiteName),
+                decoration: InputDecoration(
+                  labelText: l10n.player1White,
                   prefixIcon: Icon(Icons.circle_outlined),
                 ),
                 onChanged: ctrl.setWhiteName,
               ),
               const SizedBox(height: 12),
               TextFormField(
-                initialValue: settings.blackName,
-                decoration: const InputDecoration(
-                  labelText: 'Player 2 (Black)',
+                initialValue: localizedPlayerName(context, settings.blackName),
+                decoration: InputDecoration(
+                  labelText: l10n.player2Black,
                   prefixIcon: Icon(Icons.circle),
                 ),
                 onChanged: ctrl.setBlackName,
               ),
               const SizedBox(height: 16),
-              const Text(
-                'Time control',
+              Text(
+                l10n.timeControl,
                 style: TextStyle(fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 8),
               Row(
                 children: [
-                  for (final time in const [
-                    (0, 'Untimed'),
-                    (3, '3 min'),
-                    (10, '10 min'),
-                    (30, '30 min'),
+                  for (final time in [
+                    (0, l10n.untimed),
+                    (3, l10n.minutesShort(3)),
+                    (10, l10n.minutesShort(10)),
+                    (30, l10n.minutesShort(30)),
                   ])
                     Expanded(
                       child: Padding(
@@ -93,8 +92,8 @@ class GameSetupSheet extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: 16),
-              const Text(
-                'Increment',
+              Text(
+                l10n.increment,
                 style: TextStyle(fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 8),
@@ -105,7 +104,9 @@ class GameSetupSheet extends ConsumerWidget {
                       child: Padding(
                         padding: const EdgeInsets.only(right: 6),
                         child: BlanketChoiceChip(
-                          label: seconds == 0 ? 'None' : '+$seconds s',
+                          label: seconds == 0
+                              ? l10n.none
+                              : l10n.secondsShort(seconds),
                           selected: settings.incrementSeconds == seconds,
                           onSelected: (_) => ctrl.setIncrement(seconds),
                         ),
@@ -116,14 +117,14 @@ class GameSetupSheet extends ConsumerWidget {
               const SizedBox(height: 8),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Face-to-face mode'),
-                subtitle: const Text("Rotate Black's pieces for the opponent"),
+                title: Text(l10n.faceToFaceMode),
+                subtitle: Text(l10n.rotateBlackPiecesDescription),
                 value: settings.rotateBlackPieces,
                 onChanged: ctrl.setRotateBlack,
               ),
               const SizedBox(height: 12),
               BlanketButton(
-                label: 'Start game',
+                label: l10n.startGame,
                 icon: Icons.play_arrow_rounded,
                 expand: true,
                 onPressed: () {

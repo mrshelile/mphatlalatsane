@@ -2,6 +2,7 @@ import 'package:core/core.dart';
 import 'package:data_layer/data_layer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mphatlalatsane/l10n/l10n.dart';
 
 import '../controllers/wallet_providers.dart';
 
@@ -13,14 +14,14 @@ class WalletScreen extends ConsumerWidget {
     final balance = ref.watch(walletBalanceProvider);
     final txs = ref.watch(walletTransactionsProvider);
 
-    final palette = Theme.of(context).extension<MphPalette>()!;
+    final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
-        title: const Text('Wallet'),
+        title: Text(l10n.wallet),
       ),
       body: RefreshIndicator(
         onRefresh: () async {
@@ -34,14 +35,13 @@ class WalletScreen extends ConsumerWidget {
             const SizedBox(height: 12),
             MphCard(
               padding: const EdgeInsets.all(12),
-              child: const Row(
+              child: Row(
                 children: [
                   Icon(Icons.info_outline, size: 20),
                   SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Demo data only. Deposits, entry fees and withdrawals are '
-                      'not enabled.',
+                      l10n.walletDemoOnly,
                       style: TextStyle(fontSize: 13),
                     ),
                   ),
@@ -56,19 +56,19 @@ class WalletScreen extends ConsumerWidget {
                   child: CircularProgressIndicator(),
                 ),
               ),
-              error: (e, _) => Text('Could not load balance: $e'),
+              error: (e, _) => Text(l10n.couldNotLoadBalance('$e')),
               data: (b) => _BalanceCard(b),
             ),
             const SizedBox(height: 20),
             Text(
-              'Transactions',
+              l10n.transactions,
               style: Theme.of(context).textTheme.titleMedium
                   ?.copyWith(fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 8),
             txs.when(
               loading: () => const SizedBox.shrink(),
-              error: (e, _) => Text('Could not load transactions: $e'),
+              error: (e, _) => Text(l10n.couldNotLoadTransactions('$e')),
               data: (list) =>
                   Column(children: [for (final t in list) _TxTile(t)]),
             ),
@@ -105,9 +105,9 @@ class _BalanceCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Cash balance',
-            style: TextStyle(fontWeight: FontWeight.w600),
+          Text(
+            context.l10n.cashBalance,
+            style: const TextStyle(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 4),
           Text(
@@ -121,9 +121,13 @@ class _BalanceCard extends StatelessWidget {
           const SizedBox(height: 16),
           Row(
             children: [
-              _mini(context, 'Credits', _fmt(b.credits)),
-              _mini(context, 'Tournament', _fmt(b.tournament)),
-              _mini(context, 'Pending', _fmt(b.pending)),
+              _mini(context, context.l10n.credits, _fmt(b.credits)),
+              _mini(
+                context,
+                context.l10n.tournamentBalance,
+                _fmt(b.tournament),
+              ),
+              _mini(context, context.l10n.pending, _fmt(b.pending)),
             ],
           ),
         ],
@@ -167,6 +171,7 @@ class _TxTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = Theme.of(context).extension<MphPalette>()!;
+    final l10n = context.l10n;
     final statusColor = switch (t.status) {
       TransactionStatus.completed => palette.green,
       TransactionStatus.pending => palette.ochre,
@@ -189,12 +194,24 @@ class _TxTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    t.description,
+                    switch (t.type) {
+                      TransactionType.deposit => l10n.depositVia(t.provider),
+                      TransactionType.prize => l10n.dailyChessPrize,
+                      TransactionType.entryFee => l10n.championshipEntry,
+                      TransactionType.purchase => l10n.premiumBoardTheme,
+                      TransactionType.withdrawal => l10n.withdrawalTo(
+                        t.provider,
+                      ),
+                    },
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                   Text(
-                    '${t.provider} · ${t.status.name}',
+                    '${t.provider} · ${switch (t.status) {
+                      TransactionStatus.completed => l10n.statusCompleted,
+                      TransactionStatus.pending => l10n.statusPending,
+                      TransactionStatus.failed => l10n.statusFailed,
+                    }}',
                     style: TextStyle(color: statusColor, fontSize: 12),
                   ),
                 ],

@@ -3,20 +3,21 @@ import 'package:core/core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mphatlalatsane/l10n/l10n.dart';
 
 import '../../../common/routing/router.dart';
 import '../../controllers/chess_controller.dart';
 import 'piece_glyph.dart';
 
-String outcomeText(GameOutcome o) => switch (o) {
-  GameOutcome.checkmate => 'by checkmate',
-  GameOutcome.timeout => 'on time',
-  GameOutcome.resignation => 'by resignation',
-  GameOutcome.stalemate => 'Stalemate',
-  GameOutcome.insufficientMaterial => 'Insufficient material',
-  GameOutcome.fiftyMove => 'Fifty-move rule',
-  GameOutcome.repetition => 'Threefold repetition',
-  GameOutcome.drawAgreed => 'Draw by agreement',
+String outcomeText(BuildContext context, GameOutcome o) => switch (o) {
+  GameOutcome.checkmate => context.l10n.outcomeCheckmate,
+  GameOutcome.timeout => context.l10n.outcomeTimeout,
+  GameOutcome.resignation => context.l10n.outcomeResignation,
+  GameOutcome.stalemate => context.l10n.outcomeStalemate,
+  GameOutcome.insufficientMaterial => context.l10n.outcomeInsufficientMaterial,
+  GameOutcome.fiftyMove => context.l10n.outcomeFiftyMove,
+  GameOutcome.repetition => context.l10n.outcomeRepetition,
+  GameOutcome.drawAgreed => context.l10n.outcomeDrawAgreed,
   GameOutcome.ongoing => '',
 };
 
@@ -25,7 +26,7 @@ Future<PieceType?> showPromotionDialog(BuildContext context, PieceColor color) {
     context: context,
     barrierDismissible: false,
     builder: (ctx) => AlertDialog(
-      title: const Text('Promote pawn'),
+      title: Text(context.l10n.promotePawn),
       content: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
@@ -62,19 +63,23 @@ Future<void> showGameOverDialog(BuildContext context, WidgetRef ref) {
   return showDialog<void>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: Text(winnerName == null ? 'Draw' : '$winnerName wins'),
-      content: Text(outcomeText(s.outcome)),
+      title: Text(
+        winnerName == null
+            ? context.l10n.drawHeading
+            : context.l10n.winnerWins(localizedPlayerName(context, winnerName)),
+      ),
+      content: Text(outcomeText(context, s.outcome)),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(ctx),
-          child: const Text('Review'),
+          child: Text(context.l10n.review),
         ),
         TextButton(
           onPressed: () {
             Navigator.pop(ctx);
             context.go(AppRoutes.play);
           },
-          child: const Text('Home'),
+          child: Text(context.l10n.home),
         ),
         BlanketButton(
           expand: false,
@@ -82,7 +87,7 @@ Future<void> showGameOverDialog(BuildContext context, WidgetRef ref) {
             Navigator.pop(ctx);
             ref.invalidate(chessControllerProvider);
           },
-          label: 'Rematch',
+          label: context.l10n.rematch,
         ),
       ],
     ),
@@ -93,7 +98,7 @@ Future<bool> confirm(
   BuildContext context,
   String title,
   String body, {
-  String yes = 'Yes',
+  String? yes,
 }) async {
   final r = await showDialog<bool>(
     context: context,
@@ -103,12 +108,12 @@ Future<bool> confirm(
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(ctx, false),
-          child: const Text('Cancel'),
+          child: Text(context.l10n.cancel),
         ),
         BlanketButton(
           expand: false,
           onPressed: () => Navigator.pop(ctx, true),
-          label: yes,
+          label: yes ?? context.l10n.yes,
         ),
       ],
     ),

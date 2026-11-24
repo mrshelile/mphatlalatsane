@@ -1,8 +1,8 @@
 import 'package:core/core.dart';
-import 'package:data_layer/data_layer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mphatlalatsane/l10n/l10n.dart';
 
 import '../../../bl_presentation/profile/controllers/profile_providers.dart';
 
@@ -18,7 +18,7 @@ class HistoryScreen extends ConsumerWidget {
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () => context.pop(),
         ),
-        title: const Text('History'),
+        title: Text(context.l10n.history),
       ),
       body: Column(
         children: [
@@ -27,9 +27,9 @@ class HistoryScreen extends ConsumerWidget {
             child: games.when(
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (error, _) =>
-                  Center(child: Text('Could not load history')),
+                  Center(child: Text(context.l10n.historyLoadError('$error'))),
               data: (list) => list.isEmpty
-                  ? const Center(child: Text('No games played yet'))
+                  ? Center(child: Text(context.l10n.noGamesPlayed))
                   : ListView.separated(
                       padding: const EdgeInsets.all(16),
                       itemCount: list.length,

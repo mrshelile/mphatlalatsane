@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mphatlalatsane/bl_presentation/chess/controllers/chess_piece_theme.dart';
 import 'package:mphatlalatsane/bl_presentation/settings/views/settings_screen.dart';
+import 'package:mphatlalatsane/l10n/gen/app_localizations.dart';
 
 void main() {
   testWidgets('selecting a chess piece theme updates the app preference', (
@@ -17,6 +18,8 @@ void main() {
         container: container,
         child: MaterialApp(
           theme: MphTheme.light(),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: const SettingsScreen(),
         ),
       ),

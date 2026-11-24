@@ -3,6 +3,7 @@ import 'package:core/core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mphatlalatsane/l10n/l10n.dart';
 
 import '../../common/routing/router.dart';
 import '../../play/controllers/game_settings.dart';
@@ -17,6 +18,7 @@ class ChessScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final palette = Theme.of(context).extension<MphPalette>()!;
+    final l10n = context.l10n;
     final s = ref.watch(chessControllerProvider);
     final rotateBlack = ref.watch(gameSettingsProvider).rotateBlackPieces;
     ChessController ctrl() => ref.read(chessControllerProvider.notifier);
@@ -43,9 +45,9 @@ class ChessScreen extends ConsumerWidget {
       if (!failed) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text("Couldn't save this game. Try again"),
+          content: Text(l10n.saveFailed),
           action: SnackBarAction(
-            label: 'Retry',
+            label: l10n.retry,
             onPressed: () =>
                 ref.read(chessControllerProvider.notifier).retrySave(),
           ),
@@ -62,9 +64,9 @@ class ChessScreen extends ConsumerWidget {
         if (didPop) return;
         final leave = await confirm(
           context,
-          'Leave game?',
-          'The current game will be lost.',
-          yes: 'Leave',
+          l10n.leaveGame,
+          l10n.gameLostOnLeave,
+          yes: l10n.leave,
         );
         if (leave && context.mounted) context.go(AppRoutes.play);
       },
@@ -76,20 +78,34 @@ class ChessScreen extends ConsumerWidget {
           ),
           title: Text(
             s.isOver
-                ? 'Game over'
+                ? l10n.gameOver
                 : inCheck
-                ? '${turn == PieceColor.white ? s.whiteName : s.blackName} is in check'
-                : '${turn == PieceColor.white ? s.whiteName : s.blackName} to move',
+                ? l10n.playerInCheck(
+                    localizedPlayerName(
+                      context,
+                      turn == PieceColor.white ? s.whiteName : s.blackName,
+                    ),
+                  )
+                : l10n.playerTurn(
+                    localizedPlayerName(
+                      context,
+                      turn == PieceColor.white ? s.whiteName : s.blackName,
+                    ),
+                  ),
           ),
           actions: [
             IconButton(
-              tooltip: 'New game',
+              tooltip: l10n.newGame,
               icon: const Icon(Icons.refresh),
               onPressed: () async {
                 final ok =
                     s.isOver ||
                     s.san.isEmpty ||
-                    await confirm(context, 'Restart?', 'Start a new game?');
+                    await confirm(
+                      context,
+                      l10n.restart,
+                      l10n.startNewGameQuestion,
+                    );
                 if (ok) ref.invalidate(chessControllerProvider);
               },
             ),
@@ -101,7 +117,7 @@ class ChessScreen extends ConsumerWidget {
             child: Column(
               children: [
                 PlayerPanel(
-                  name: s.blackName,
+                  name: localizedPlayerName(context, s.blackName),
                   color: PieceColor.black,
                   seconds: s.blackSeconds,
                   timed: s.isTimed,
@@ -134,7 +150,7 @@ class ChessScreen extends ConsumerWidget {
                 _MoveStrip(san: s.san),
                 const SizedBox(height: 8),
                 PlayerPanel(
-                  name: s.whiteName,
+                  name: localizedPlayerName(context, s.whiteName),
                   color: PieceColor.white,
                   seconds: s.whiteSeconds,
                   timed: s.isTimed,
@@ -150,7 +166,7 @@ class ChessScreen extends ConsumerWidget {
                             ? null
                             : () => _resign(context, ref),
                         icon: Icons.flag_outlined,
-                        label: 'Resign',
+                        label: l10n.resign,
                         variant: BlanketButtonVariant.secondary,
                         expand: true,
                       ),
@@ -163,14 +179,14 @@ class ChessScreen extends ConsumerWidget {
                             : () async {
                                 final ok = await confirm(
                                   context,
-                                  'Draw?',
-                                  'Do both players agree to a draw?',
-                                  yes: 'Agree',
+                                  l10n.drawQuestion,
+                                  l10n.drawAgreementQuestion,
+                                  yes: l10n.agree,
                                 );
                                 if (ok) ctrl().agreeDraw();
                               },
                         icon: Icons.handshake_outlined,
-                        label: 'Draw',
+                        label: l10n.draw,
                         variant: BlanketButtonVariant.secondary,
                         expand: true,
                       ),
@@ -193,15 +209,18 @@ class ChessScreen extends ConsumerWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const ListTile(
+            ListTile(
               title: Text(
-                'Who is resigning?',
+                context.l10n.whoIsResigning,
                 style: TextStyle(fontWeight: FontWeight.w800),
               ),
             ),
             ListTile(
               leading: const Icon(Icons.circle_outlined),
-              title: Text('${s.whiteName} (White)'),
+              title: Text(
+                '${localizedPlayerName(context, s.whiteName)} '
+                '(${context.l10n.whiteSide})',
+              ),
               onTap: () {
                 Navigator.pop(ctx);
                 ref
@@ -211,7 +230,10 @@ class ChessScreen extends ConsumerWidget {
             ),
             ListTile(
               leading: const Icon(Icons.circle),
-              title: Text('${s.blackName} (Black)'),
+              title: Text(
+                '${localizedPlayerName(context, s.blackName)} '
+                '(${context.l10n.blackSide})',
+              ),
               onTap: () {
                 Navigator.pop(ctx);
                 ref
@@ -243,7 +265,7 @@ class _MoveStrip extends StatelessWidget {
       child: Align(
         alignment: Alignment.centerLeft,
         child: Text(
-          san.isEmpty ? 'White to start' : parts.join('  '),
+          san.isEmpty ? context.l10n.whiteToStart : parts.join('  '),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(color: palette.navy, fontWeight: FontWeight.w600),

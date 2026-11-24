@@ -6,6 +6,7 @@ void main() {
   testWidgets('MphApp renders its initial play screen', (tester) async {
     await tester.pumpWidget(const ProviderScope(child: MphApp()));
     await tester.pumpAndSettle();
-    expect(find.text('Chess · Two players, one phone'), findsOneWidget);
+    expect(find.text('Ready for a game?'), findsOneWidget);
+    expect(find.text('Start a game'), findsOneWidget);
   });
 }

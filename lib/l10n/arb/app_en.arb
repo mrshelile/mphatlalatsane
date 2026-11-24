@@ -4,8 +4,191 @@
   "play": "Play",
   "wallet": "Wallet",
   "profile": "Profile",
-  "startGame": "Start game",
   "history": "History",
+  "settings": "Settings",
+  "startGame": "Start game",
   "saveFailed": "Couldn't save this game. Try again",
-  "retry": "Retry"
+  "retry": "Retry",
+  "appTagline": "Where strategy meets culture",
+  "welcome": "WELCOME",
+  "readyForGame": "Ready for a game?",
+  "playChess": "Play chess",
+  "twoPlayersOneDevice": "Two players, one device",
+  "gameSetup": "Game setup",
+  "startAGame": "Start a game",
+  "yourSpace": "Your space",
+  "recentGames": "Recent games",
+  "balanceAndCards": "Balance & cards",
+  "ratingAndBadges": "Rating & badges",
+  "themeAndFeedback": "Theme & feedback",
+  "comingSoon": "Coming soon",
+  "onlineMatchmaking": "Online matchmaking",
+  "morabaraba": "Morabaraba",
+  "tournaments": "Tournaments",
+  "untimed": "Untimed",
+  "minutesShort": "{minutes} min",
+  "@minutesShort": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "faceToFace": "Face-to-face",
+  "standard": "Standard",
+  "appearance": "Appearance",
+  "light": "Light",
+  "dark": "Dark",
+  "system": "System",
+  "chessPieces": "Chess pieces",
+  "nkhonoMantsopa": "Nkhono Mantsopa",
+  "traditional": "Classic",
+  "multiSensoryFeedback": "Multi-sensory feedback",
+  "hapticsAndSounds": "Haptics and short system sounds",
+  "language": "Language",
+  "english": "English",
+  "sesotho": "Sesotho",
+  "couldNotLoadHistory": "Could not load history",
+  "noGamesPlayed": "No games played yet",
+  "historyLoadError": "Could not load history: {error}",
+  "@historyLoadError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "couldNotLoadProfile": "Could not load profile: {error}",
+  "@couldNotLoadProfile": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "recentGamesThisDevice": "Recent games (this device)",
+  "clear": "Clear",
+  "couldNotLoadGames": "Could not load games: {error}",
+  "@couldNotLoadGames": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "noGamesInProfile": "No games yet. Play one from the Play tab.",
+  "rating": "Rating",
+  "gamesPlayed": "Played",
+  "wins": "Won",
+  "losses": "Lost",
+  "draws": "Drawn",
+  "badgeEarlyAdopter": "Early Adopter",
+  "badgeFirstWin": "First Win",
+  "badgeGameStreak": "10-Game Streak",
+  "versus": "vs",
+  "movesCount": "{count, plural, =1{1 move} other{{count} moves}}",
+  "@movesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "outcomeCheckmate": "by checkmate",
+  "outcomeTimeout": "on time",
+  "outcomeResignation": "by resignation",
+  "outcomeStalemate": "Stalemate",
+  "outcomeInsufficientMaterial": "Insufficient material",
+  "outcomeFiftyMove": "Fifty-move rule",
+  "outcomeRepetition": "Threefold repetition",
+  "outcomeDrawAgreed": "Draw by agreement",
+  "walletDemoOnly": "Demo data only. Deposits, entry fees and withdrawals are not enabled.",
+  "couldNotLoadBalance": "Could not load balance: {error}",
+  "@couldNotLoadBalance": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "couldNotLoadTransactions": "Could not load transactions: {error}",
+  "@couldNotLoadTransactions": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "cashBalance": "Cash balance",
+  "credits": "Credits",
+  "tournamentBalance": "Tournament",
+  "pending": "Pending",
+  "transactions": "Transactions",
+  "depositVia": "Deposit via {provider}",
+  "@depositVia": {
+    "placeholders": {
+      "provider": {}
+    }
+  },
+  "dailyChessPrize": "Daily Chess Challenge - 1st place",
+  "championshipEntry": "Maseru District Championship entry",
+  "premiumBoardTheme": "Premium board theme",
+  "withdrawalTo": "Withdrawal to {provider}",
+  "@withdrawalTo": {
+    "placeholders": {
+      "provider": {}
+    }
+  },
+  "statusCompleted": "Completed",
+  "statusPending": "Pending",
+  "statusFailed": "Failed",
+  "players": "Players",
+  "playerOne": "Player 1",
+  "playerTwo": "Player 2",
+  "player1White": "Player 1 (White)",
+  "player2Black": "Player 2 (Black)",
+  "timeControl": "Time control",
+  "increment": "Increment",
+  "none": "None",
+  "secondsShort": "+{seconds} s",
+  "@secondsShort": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "faceToFaceMode": "Face-to-face mode",
+  "rotateBlackPiecesDescription": "Rotate Black's pieces for the opponent",
+  "gameOver": "Game over",
+  "playerInCheck": "{player} is in check",
+  "@playerInCheck": {
+    "placeholders": {
+      "player": {}
+    }
+  },
+  "playerTurn": "{player} to move",
+  "@playerTurn": {
+    "placeholders": {
+      "player": {}
+    }
+  },
+  "newGame": "New game",
+  "resign": "Resign",
+  "draw": "Draw",
+  "leaveGame": "Leave game?",
+  "gameLostOnLeave": "The current game will be lost.",
+  "leave": "Leave",
+  "restart": "Restart?",
+  "startNewGameQuestion": "Start a new game?",
+  "drawQuestion": "Draw?",
+  "drawAgreementQuestion": "Do both players agree to a draw?",
+  "agree": "Agree",
+  "whoIsResigning": "Who is resigning?",
+  "whiteSide": "White",
+  "blackSide": "Black",
+  "whiteToStart": "White to start",
+  "promotePawn": "Promote pawn",
+  "drawHeading": "Draw",
+  "winnerWins": "{winner} wins",
+  "@winnerWins": {
+    "placeholders": {
+      "winner": {}
+    }
+  },
+  "review": "Review",
+  "home": "Home",
+  "rematch": "Rematch",
+  "cancel": "Cancel",
+  "yes": "Yes"
 }

@@ -2,7 +2,7 @@ import 'package:core/core.dart';
 import 'package:data_layer/data_layer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mphatlalatsane/bl_presentation/app.dart';
+import 'package:mphatlalatsane/l10n/l10n.dart';
 
 import '../controllers/profile_providers.dart';
 
@@ -20,7 +20,7 @@ class ProfileScreen extends ConsumerWidget {
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
-        title: const Text('Profile'),
+        title: Text(context.l10n.profile),
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
@@ -34,50 +34,33 @@ class ProfileScreen extends ConsumerWidget {
                 child: CircularProgressIndicator(),
               ),
             ),
-            error: (error, _) => Text('Could not load profile: $error'),
+            error: (error, _) =>
+                Text(context.l10n.couldNotLoadProfile('$error')),
             data: _ProfileHeader.new,
           ),
           const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            children: [
-              BlanketChoiceChip(
-                label: 'English',
-                selected: ref.watch(localeProvider) == const Locale('en'),
-                onSelected: (_) => ref.read(localeProvider.notifier).state =
-                    const Locale('en'),
-              ),
-              BlanketChoiceChip(
-                label: 'Sesotho',
-                selected: ref.watch(localeProvider) == const Locale('st'),
-                onSelected: (_) => ref.read(localeProvider.notifier).state =
-                    const Locale('st'),
-              ),
-            ],
-          ),
-          const SizedBox(height: 20),
           Row(
             children: [
               Expanded(
                 child: Text(
-                  'Recent games (this device)',
+                  context.l10n.recentGamesThisDevice,
                   style: Theme.of(context).textTheme.titleMedium
                       ?.copyWith(fontWeight: FontWeight.w800),
                 ),
               ),
               TextButton(
                 onPressed: () => ref.read(gameRepositoryProvider).clear(),
-                child: const Text('Clear'),
+                child: Text(context.l10n.clear),
               ),
             ],
           ),
           games.when(
             loading: () => const SizedBox.shrink(),
-            error: (error, _) => Text('Could not load games: $error'),
+            error: (error, _) => Text(context.l10n.couldNotLoadGames('$error')),
             data: (list) => list.isEmpty
-                ? const Padding(
-                    padding: EdgeInsets.all(16),
-                    child: Text('No games yet. Play one from the Play tab.'),
+                ? Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Text(context.l10n.noGamesInProfile),
                   )
                 : Column(children: [for (final game in list) _GameTile(game)]),
           ),
@@ -95,6 +78,7 @@ class _ProfileHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = Theme.of(context).extension<MphPalette>()!;
     final scheme = Theme.of(context).colorScheme;
+    final l10n = context.l10n;
     return MphCard(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -145,7 +129,7 @@ class _ProfileHeader extends StatelessWidget {
                       color: palette.green,
                     ),
                   ),
-                  const Text('Rating', style: TextStyle(fontSize: 12)),
+                  Text(l10n.rating, style: const TextStyle(fontSize: 12)),
                 ],
               ),
             ],
@@ -153,11 +137,11 @@ class _ProfileHeader extends StatelessWidget {
           const SizedBox(height: 16),
           Row(
             children: [
-              _stat('Played', profile.gamesPlayed, palette.navy),
-              _stat('Won', profile.wins, palette.green),
-              _stat('Lost', profile.losses, palette.red),
+              _stat(l10n.gamesPlayed, profile.gamesPlayed, palette.navy),
+              _stat(l10n.wins, profile.wins, palette.green),
+              _stat(l10n.losses, profile.losses, palette.red),
               _stat(
-                'Drawn',
+                l10n.draws,
                 profile.draws,
                 scheme.onSurface.withValues(alpha: .72),
               ),
@@ -175,7 +159,12 @@ class _ProfileHeader extends StatelessWidget {
                     size: 16,
                     color: palette.red,
                   ),
-                  label: Text(badge, style: const TextStyle(fontSize: 12)),
+                  label: Text(switch (badge) {
+                    'Early Adopter' => l10n.badgeEarlyAdopter,
+                    'First Win' => l10n.badgeFirstWin,
+                    '10-Game Streak' => l10n.badgeGameStreak,
+                    _ => badge,
+                  }, style: const TextStyle(fontSize: 12)),
                   visualDensity: VisualDensity.compact,
                 ),
             ],
@@ -209,6 +198,8 @@ class _GameTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = Theme.of(context).extension<MphPalette>()!;
+    final outcome = localizedGameOutcome(context, game.outcome);
+    final moveCount = context.l10n.movesCount((game.moves.length + 1) ~/ 2);
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: MphCard(
@@ -220,14 +211,12 @@ class _GameTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '${game.whiteName} vs ${game.blackName}',
+                    '${localizedPlayerName(context, game.whiteName)} '
+                    '${context.l10n.versus} '
+                    '${localizedPlayerName(context, game.blackName)}',
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
-                  Text(
-                    '${game.outcome} · '
-                    '${(game.moves.length + 1) ~/ 2} moves · '
-                    '${_date(game.playedAt)}',
-                  ),
+                  Text('$outcome · $moveCount · ${_date(game.playedAt)}'),
                 ],
               ),
             ),
