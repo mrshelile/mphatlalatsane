@@ -2,6 +2,7 @@ import 'package:core/core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mphatlalatsane/bl_presentation/chess/controllers/chess_piece_theme.dart';
 
 import '../../app.dart';
 
@@ -11,6 +12,7 @@ class SettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final mode = ref.watch(themeModeProvider);
+    final pieceTheme = ref.watch(chessPieceThemeProvider);
     final palette = Theme.of(context).extension<MphPalette>()!;
     return Scaffold(
       appBar: AppBar(
@@ -57,6 +59,42 @@ class SettingsScreen extends ConsumerWidget {
                         selected: {mode},
                         onSelectionChanged: (selected) =>
                             ref.read(themeModeProvider.notifier).state =
+                                selected.first,
+                        style: ButtonStyle(
+                          side: WidgetStatePropertyAll(
+                            BorderSide(color: palette.outline),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                MphCard(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Chess pieces',
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w800),
+                      ),
+                      const SizedBox(height: 12),
+                      SegmentedButton<ChessPieceTheme>(
+                        segments: const [
+                          ButtonSegment(
+                            value: ChessPieceTheme.nkhonoMantsopa,
+                            label: Text('Nkhono Mantsopa'),
+                          ),
+                          ButtonSegment(
+                            value: ChessPieceTheme.classic,
+                            label: Text('Traditional'),
+                          ),
+                        ],
+                        selected: {pieceTheme},
+                        onSelectionChanged: (selected) =>
+                            ref.read(chessPieceThemeProvider.notifier).state =
                                 selected.first,
                         style: ButtonStyle(
                           side: WidgetStatePropertyAll(

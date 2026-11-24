@@ -1,12 +1,15 @@
 import 'package:chess_engine/chess_engine.dart';
 import 'package:core/core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class PieceGlyph extends StatelessWidget {
+import 'package:mphatlalatsane/bl_presentation/chess/controllers/chess_piece_theme.dart';
+
+class PieceGlyph extends ConsumerWidget {
   const PieceGlyph(
     this.piece, {
-    super.key,
     required this.size,
+    super.key,
     this.upsideDown = false,
   });
 
@@ -15,15 +18,39 @@ class PieceGlyph extends StatelessWidget {
   final bool upsideDown;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final palette = Theme.of(context).extension<MphPalette>()!;
-    final glyph = RepaintBoundary(
-      child: CustomPaint(
-        size: Size.square(size),
-        painter: _ChessPiecePainter(piece.type, piece.color, palette),
+    final theme = ref.watch(chessPieceThemeProvider);
+    final glyph = switch (theme) {
+      ChessPieceTheme.nkhonoMantsopa => RepaintBoundary(
+        child: CustomPaint(
+          size: Size.square(size),
+          painter: _ChessPiecePainter(piece.type, piece.color, palette),
+        ),
       ),
-    );
+      ChessPieceTheme.classic => RepaintBoundary(
+        child: Image.asset(
+          _classicPieceAsset,
+          width: size,
+          height: size,
+          fit: BoxFit.contain,
+        ),
+      ),
+    };
     return upsideDown ? RotatedBox(quarterTurns: 2, child: glyph) : glyph;
+  }
+
+  String get _classicPieceAsset {
+    final color = piece.color == PieceColor.white ? 'w' : 'b';
+    final type = switch (piece.type) {
+      PieceType.pawn => 'p',
+      PieceType.knight => 'n',
+      PieceType.bishop => 'b',
+      PieceType.rook => 'r',
+      PieceType.queen => 'q',
+      PieceType.king => 'k',
+    };
+    return 'assets/chess/pieces/$color$type.png';
   }
 }
 
