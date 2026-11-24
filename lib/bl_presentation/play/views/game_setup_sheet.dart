@@ -122,6 +122,13 @@ class GameSetupSheet extends ConsumerWidget {
                 value: settings.rotateBlackPieces,
                 onChanged: ctrl.setRotateBlack,
               ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.showLegalMoves),
+                subtitle: Text(l10n.showLegalMovesDescription),
+                value: settings.showLegalMoves,
+                onChanged: (value) => ctrl.setShowLegalMoves(value: value),
+              ),
               const SizedBox(height: 12),
               BlanketButton(
                 label: l10n.startGame,

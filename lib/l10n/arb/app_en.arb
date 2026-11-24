@@ -150,6 +150,8 @@
   },
   "faceToFaceMode": "Face-to-face mode",
   "rotateBlackPiecesDescription": "Rotate Black's pieces for the opponent",
+  "showLegalMoves": "Show legal moves",
+  "showLegalMovesDescription": "Highlight the squares a selected piece can move to",
   "gameOver": "Game over",
   "playerInCheck": "{player} is in check",
   "@playerInCheck": {

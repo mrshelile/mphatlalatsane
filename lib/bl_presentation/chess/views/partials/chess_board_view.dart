@@ -7,14 +7,16 @@ import 'piece_glyph.dart';
 
 class ChessBoardView extends StatelessWidget {
   const ChessBoardView({
-    super.key,
     required this.state,
     required this.rotateBlackPieces,
     required this.onTap,
+    this.showLegalMoves = true,
+    super.key,
   });
 
   final ChessState state;
   final bool rotateBlackPieces;
+  final bool showLegalMoves;
   final ValueChanged<int> onTap;
 
   @override
@@ -56,7 +58,7 @@ class ChessBoardView extends StatelessWidget {
     final last = state.lastMove;
     final isLast = last != null && (last.from == sq || last.to == sq);
     final isSelected = state.selected == sq;
-    final isTarget = state.legalMoves.any((m) => m.to == sq);
+    final isTarget = showLegalMoves && state.legalMoves.any((m) => m.to == sq);
     final labelColor = dark ? palette.boardLight : palette.boardDark;
     final labelStyle = TextStyle(
       fontSize: cell * 0.18,

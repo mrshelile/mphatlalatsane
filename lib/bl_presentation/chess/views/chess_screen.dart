@@ -20,7 +20,7 @@ class ChessScreen extends ConsumerWidget {
     final palette = Theme.of(context).extension<MphPalette>()!;
     final l10n = context.l10n;
     final s = ref.watch(chessControllerProvider);
-    final rotateBlack = ref.watch(gameSettingsProvider).rotateBlackPieces;
+    final gameSettings = ref.watch(gameSettingsProvider);
     ChessController ctrl() => ref.read(chessControllerProvider.notifier);
 
     ref.listen<bool>(
@@ -139,7 +139,8 @@ class ChessScreen extends ConsumerWidget {
                           aspectRatio: 1,
                           child: ChessBoardView(
                             state: s,
-                            rotateBlackPieces: rotateBlack,
+                            rotateBlackPieces: gameSettings.rotateBlackPieces,
+                            showLegalMoves: gameSettings.showLegalMoves,
                             onTap: (sq) => ctrl().onSquareTap(sq),
                           ),
                         ),

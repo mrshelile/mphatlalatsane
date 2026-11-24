@@ -18,7 +18,7 @@ mixin _$GameSettings {
  String get whiteName; String get blackName;/// 0 = untimed.
  int get timeMinutes;/// Seconds added after every move.
  int get incrementSeconds;/// Rotate black's pieces 180° so the player sitting opposite reads them.
- bool get rotateBlackPieces;
+ bool get rotateBlackPieces; bool get showLegalMoves;
 /// Create a copy of GameSettings
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +30,20 @@ $GameSettingsCopyWith<GameSettings> get copyWith => _$GameSettingsCopyWithImpl<G
 @override
 bool operator ==(Object other) {
   final _this = this as GameSettings;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is GameSettings&&(identical(other.whiteName, _this.whiteName) || other.whiteName == _this.whiteName)&&(identical(other.blackName, _this.blackName) || other.blackName == _this.blackName)&&(identical(other.timeMinutes, _this.timeMinutes) || other.timeMinutes == _this.timeMinutes)&&(identical(other.incrementSeconds, _this.incrementSeconds) || other.incrementSeconds == _this.incrementSeconds)&&(identical(other.rotateBlackPieces, _this.rotateBlackPieces) || other.rotateBlackPieces == _this.rotateBlackPieces));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is GameSettings&&(identical(other.whiteName, _this.whiteName) || other.whiteName == _this.whiteName)&&(identical(other.blackName, _this.blackName) || other.blackName == _this.blackName)&&(identical(other.timeMinutes, _this.timeMinutes) || other.timeMinutes == _this.timeMinutes)&&(identical(other.incrementSeconds, _this.incrementSeconds) || other.incrementSeconds == _this.incrementSeconds)&&(identical(other.rotateBlackPieces, _this.rotateBlackPieces) || other.rotateBlackPieces == _this.rotateBlackPieces)&&(identical(other.showLegalMoves, _this.showLegalMoves) || other.showLegalMoves == _this.showLegalMoves));
 }
 
 
 @override
 int get hashCode {
   final _this = this as GameSettings;
-  return Object.hash(runtimeType,_this.whiteName,_this.blackName,_this.timeMinutes,_this.incrementSeconds,_this.rotateBlackPieces);
+  return Object.hash(runtimeType,_this.whiteName,_this.blackName,_this.timeMinutes,_this.incrementSeconds,_this.rotateBlackPieces,_this.showLegalMoves);
 }
 
 @override
 String toString() {
   final _this = this as GameSettings;
-  return 'GameSettings(whiteName: ${_this.whiteName}, blackName: ${_this.blackName}, timeMinutes: ${_this.timeMinutes}, incrementSeconds: ${_this.incrementSeconds}, rotateBlackPieces: ${_this.rotateBlackPieces})';
+  return 'GameSettings(whiteName: ${_this.whiteName}, blackName: ${_this.blackName}, timeMinutes: ${_this.timeMinutes}, incrementSeconds: ${_this.incrementSeconds}, rotateBlackPieces: ${_this.rotateBlackPieces}, showLegalMoves: ${_this.showLegalMoves})';
 }
 
 
@@ -54,7 +54,7 @@ abstract mixin class $GameSettingsCopyWith<$Res>  {
   factory $GameSettingsCopyWith(GameSettings value, $Res Function(GameSettings) _then) = _$GameSettingsCopyWithImpl;
 @useResult
 $Res call({
- String whiteName, String blackName, int timeMinutes, int incrementSeconds, bool rotateBlackPieces
+ String whiteName, String blackName, int timeMinutes, int incrementSeconds, bool rotateBlackPieces, bool showLegalMoves
 });
 
 
@@ -71,13 +71,14 @@ class _$GameSettingsCopyWithImpl<$Res>
 
 /// Create a copy of GameSettings
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? whiteName = null,Object? blackName = null,Object? timeMinutes = null,Object? incrementSeconds = null,Object? rotateBlackPieces = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? whiteName = null,Object? blackName = null,Object? timeMinutes = null,Object? incrementSeconds = null,Object? rotateBlackPieces = null,Object? showLegalMoves = null,}) {
   return _then(GameSettings(
 whiteName: null == whiteName ? _self.whiteName : whiteName // ignore: cast_nullable_to_non_nullable
 as String,blackName: null == blackName ? _self.blackName : blackName // ignore: cast_nullable_to_non_nullable
 as String,timeMinutes: null == timeMinutes ? _self.timeMinutes : timeMinutes // ignore: cast_nullable_to_non_nullable
 as int,incrementSeconds: null == incrementSeconds ? _self.incrementSeconds : incrementSeconds // ignore: cast_nullable_to_non_nullable
 as int,rotateBlackPieces: null == rotateBlackPieces ? _self.rotateBlackPieces : rotateBlackPieces // ignore: cast_nullable_to_non_nullable
+as bool,showLegalMoves: null == showLegalMoves ? _self.showLegalMoves : showLegalMoves // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -163,10 +164,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String whiteName,  String blackName,  int timeMinutes,  int incrementSeconds,  bool rotateBlackPieces)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String whiteName,  String blackName,  int timeMinutes,  int incrementSeconds,  bool rotateBlackPieces,  bool showLegalMoves)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _GameSettings() when $default != null:
-return $default(_that.whiteName,_that.blackName,_that.timeMinutes,_that.incrementSeconds,_that.rotateBlackPieces);case _:
+return $default(_that.whiteName,_that.blackName,_that.timeMinutes,_that.incrementSeconds,_that.rotateBlackPieces,_that.showLegalMoves);case _:
   return orElse();
 
 }
@@ -184,10 +185,10 @@ return $default(_that.whiteName,_that.blackName,_that.timeMinutes,_that.incremen
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String whiteName,  String blackName,  int timeMinutes,  int incrementSeconds,  bool rotateBlackPieces)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String whiteName,  String blackName,  int timeMinutes,  int incrementSeconds,  bool rotateBlackPieces,  bool showLegalMoves)  $default,) {final _that = this;
 switch (_that) {
 case _GameSettings():
-return $default(_that.whiteName,_that.blackName,_that.timeMinutes,_that.incrementSeconds,_that.rotateBlackPieces);case _:
+return $default(_that.whiteName,_that.blackName,_that.timeMinutes,_that.incrementSeconds,_that.rotateBlackPieces,_that.showLegalMoves);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -204,10 +205,10 @@ return $default(_that.whiteName,_that.blackName,_that.timeMinutes,_that.incremen
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String whiteName,  String blackName,  int timeMinutes,  int incrementSeconds,  bool rotateBlackPieces)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String whiteName,  String blackName,  int timeMinutes,  int incrementSeconds,  bool rotateBlackPieces,  bool showLegalMoves)?  $default,) {final _that = this;
 switch (_that) {
 case _GameSettings() when $default != null:
-return $default(_that.whiteName,_that.blackName,_that.timeMinutes,_that.incrementSeconds,_that.rotateBlackPieces);case _:
+return $default(_that.whiteName,_that.blackName,_that.timeMinutes,_that.incrementSeconds,_that.rotateBlackPieces,_that.showLegalMoves);case _:
   return null;
 
 }
@@ -219,7 +220,7 @@ return $default(_that.whiteName,_that.blackName,_that.timeMinutes,_that.incremen
 
 
 class _GameSettings implements GameSettings {
-  const _GameSettings({this.whiteName = 'Player 1', this.blackName = 'Player 2', this.timeMinutes = 10, this.incrementSeconds = 0, this.rotateBlackPieces = true});
+  const _GameSettings({this.whiteName = 'Player 1', this.blackName = 'Player 2', this.timeMinutes = 10, this.incrementSeconds = 0, this.rotateBlackPieces = true, this.showLegalMoves = true});
   
 
 @override@JsonKey() final  String whiteName;
@@ -230,6 +231,7 @@ class _GameSettings implements GameSettings {
 @override@JsonKey() final  int incrementSeconds;
 /// Rotate black's pieces 180° so the player sitting opposite reads them.
 @override@JsonKey() final  bool rotateBlackPieces;
+@override@JsonKey() final  bool showLegalMoves;
 
 /// Create a copy of GameSettings
 /// with the given fields replaced by the non-null parameter values.
@@ -241,18 +243,18 @@ _$GameSettingsCopyWith<_GameSettings> get copyWith => __$GameSettingsCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _GameSettings&&(identical(other.whiteName, whiteName) || other.whiteName == whiteName)&&(identical(other.blackName, blackName) || other.blackName == blackName)&&(identical(other.timeMinutes, timeMinutes) || other.timeMinutes == timeMinutes)&&(identical(other.incrementSeconds, incrementSeconds) || other.incrementSeconds == incrementSeconds)&&(identical(other.rotateBlackPieces, rotateBlackPieces) || other.rotateBlackPieces == rotateBlackPieces));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _GameSettings&&(identical(other.whiteName, whiteName) || other.whiteName == whiteName)&&(identical(other.blackName, blackName) || other.blackName == blackName)&&(identical(other.timeMinutes, timeMinutes) || other.timeMinutes == timeMinutes)&&(identical(other.incrementSeconds, incrementSeconds) || other.incrementSeconds == incrementSeconds)&&(identical(other.rotateBlackPieces, rotateBlackPieces) || other.rotateBlackPieces == rotateBlackPieces)&&(identical(other.showLegalMoves, showLegalMoves) || other.showLegalMoves == showLegalMoves));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,whiteName,blackName,timeMinutes,incrementSeconds,rotateBlackPieces);
+    return Object.hash(runtimeType,whiteName,blackName,timeMinutes,incrementSeconds,rotateBlackPieces,showLegalMoves);
 }
 
 @override
 String toString() {
-    return 'GameSettings(whiteName: $whiteName, blackName: $blackName, timeMinutes: $timeMinutes, incrementSeconds: $incrementSeconds, rotateBlackPieces: $rotateBlackPieces)';
+    return 'GameSettings(whiteName: $whiteName, blackName: $blackName, timeMinutes: $timeMinutes, incrementSeconds: $incrementSeconds, rotateBlackPieces: $rotateBlackPieces, showLegalMoves: $showLegalMoves)';
 }
 
 
@@ -263,7 +265,7 @@ abstract mixin class _$GameSettingsCopyWith<$Res> implements $GameSettingsCopyWi
   factory _$GameSettingsCopyWith(_GameSettings value, $Res Function(_GameSettings) _then) = __$GameSettingsCopyWithImpl;
 @override @useResult
 $Res call({
- String whiteName, String blackName, int timeMinutes, int incrementSeconds, bool rotateBlackPieces
+ String whiteName, String blackName, int timeMinutes, int incrementSeconds, bool rotateBlackPieces, bool showLegalMoves
 });
 
 
@@ -280,13 +282,14 @@ class __$GameSettingsCopyWithImpl<$Res>
 
 /// Create a copy of GameSettings
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? whiteName = null,Object? blackName = null,Object? timeMinutes = null,Object? incrementSeconds = null,Object? rotateBlackPieces = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? whiteName = null,Object? blackName = null,Object? timeMinutes = null,Object? incrementSeconds = null,Object? rotateBlackPieces = null,Object? showLegalMoves = null,}) {
   return _then(_GameSettings(
 whiteName: null == whiteName ? _self.whiteName : whiteName // ignore: cast_nullable_to_non_nullable
 as String,blackName: null == blackName ? _self.blackName : blackName // ignore: cast_nullable_to_non_nullable
 as String,timeMinutes: null == timeMinutes ? _self.timeMinutes : timeMinutes // ignore: cast_nullable_to_non_nullable
 as int,incrementSeconds: null == incrementSeconds ? _self.incrementSeconds : incrementSeconds // ignore: cast_nullable_to_non_nullable
 as int,rotateBlackPieces: null == rotateBlackPieces ? _self.rotateBlackPieces : rotateBlackPieces // ignore: cast_nullable_to_non_nullable
+as bool,showLegalMoves: null == showLegalMoves ? _self.showLegalMoves : showLegalMoves // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }

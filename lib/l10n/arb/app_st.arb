@@ -150,6 +150,8 @@
   },
   "faceToFaceMode": "Mokhoa oa ho bapala le shebane",
   "rotateBlackPiecesDescription": "Fetola likotoana tsa Motšo hore mohanyetsi a li bone hantle",
+  "showLegalMoves": "Bontša metsamao e molaong",
+  "showLegalMovesDescription": "Totobatsa lisekoere tseo sekotoana se khethiloeng se ka fallelang ho tsona",
   "gameOver": "Papali e felile",
   "playerInCheck": "Morena oa {player} o hlasetsoe",
   "@playerInCheck": {

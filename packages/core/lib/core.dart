@@ -11,3 +11,4 @@ export 'src/widgets/mph_card.dart';
 export 'src/illustrations/mokorotlo_hat.dart';
 export 'src/illustrations/basotho_blanket_pattern.dart';
 export 'src/illustrations/basotho_glyphs.dart';
+export 'src/config/supabase_config.dart';

@@ -17,6 +17,7 @@ abstract class GameSettings with _$GameSettings {
 
     /// Rotate black's pieces 180° so the player sitting opposite reads them.
     @Default(true) bool rotateBlackPieces,
+    @Default(true) bool showLegalMoves,
   }) = _GameSettings;
 }
 
@@ -34,6 +35,8 @@ class GameSettingsController extends Notifier<GameSettings> {
   void setIncrement(int seconds) =>
       state = state.copyWith(incrementSeconds: seconds);
   void setRotateBlack(bool v) => state = state.copyWith(rotateBlackPieces: v);
+  void setShowLegalMoves({required bool value}) =>
+      state = state.copyWith(showLegalMoves: value);
 }
 
 final gameSettingsProvider =
