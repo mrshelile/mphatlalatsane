@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mphatlalatsane/bl_presentation/app.dart';
+import 'package:mphatlalatsane/l10n/gen/app_localizations.dart';
 
 void main() {
   testWidgets('Sesotho locale keeps MaterialLocalizations available', (
@@ -16,34 +17,37 @@ void main() {
     await tester.pump();
 
     expect(tester.takeException(), isNull);
-    expect(find.text('U se u loketse ho bapala?'), findsOneWidget);
-    expect(find.text('Qala papali'), findsOneWidget);
+    final sesotho = lookupAppLocalizations(const Locale('st'));
+    expect(find.text(sesotho.readyForGame), findsOneWidget);
+    expect(find.text(sesotho.startAGame), findsOneWidget);
   });
 
   testWidgets('the Settings language selector switches the whole app', (
     tester,
   ) async {
+    final english = lookupAppLocalizations(const Locale('en'));
+    final sesotho = lookupAppLocalizations(const Locale('st'));
     await tester.pumpWidget(const ProviderScope(child: MphApp()));
     await tester.pumpAndSettle();
 
     await tester.scrollUntilVisible(
-      find.text('Settings'),
+      find.text(english.settings),
       300,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.tap(find.text('Settings'));
+    await tester.tap(find.text(english.settings));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Sesotho'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Litlhophiso'), findsOneWidget);
-    expect(find.text('Ponahalo'), findsOneWidget);
-    expect(find.text('Tsa setso'), findsOneWidget);
-
-    await tester.tap(find.text('English'));
+    await tester.tap(find.text(sesotho.sesotho));
     await tester.pumpAndSettle();
 
-    expect(find.text('Settings'), findsOneWidget);
-    expect(find.text('Appearance'), findsOneWidget);
+    expect(find.text(sesotho.settings), findsOneWidget);
+    expect(find.text(sesotho.appearance), findsOneWidget);
+    expect(find.text(sesotho.language), findsOneWidget);
+
+    await tester.tap(find.text(sesotho.english));
+    await tester.pumpAndSettle();
+
+    expect(find.text(english.settings), findsOneWidget);
+    expect(find.text(english.appearance), findsOneWidget);
   });
 }

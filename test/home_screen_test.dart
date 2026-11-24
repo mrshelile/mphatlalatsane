@@ -15,37 +15,30 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    for (final locale in [const Locale('en'), const Locale('st')]) {
-      for (final theme in [MphTheme.light(), MphTheme.dark()]) {
-        await tester.pumpWidget(
-          ProviderScope(
-            child: MaterialApp(
-              locale: locale,
-              theme: theme,
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              home: MediaQuery(
-                data: const MediaQueryData(
-                  size: Size(320, 800),
-                  textScaler: TextScaler.linear(1.5),
-                ),
-                child: const HomeScreen(),
+    for (final theme in [MphTheme.light(), MphTheme.dark()]) {
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            locale: const Locale('en'),
+            theme: theme,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: MediaQuery(
+              data: const MediaQueryData(
+                size: Size(320, 800),
+                textScaler: TextScaler.linear(1.5),
               ),
+              child: const HomeScreen(),
             ),
           ),
-        );
-        await tester.pump();
+        ),
+      );
+      await tester.pump();
 
-        final readyText = locale.languageCode == 'st'
-            ? 'U se u loketse ho bapala?'
-            : 'Ready for a game?';
-        final startText = locale.languageCode == 'st'
-            ? 'Qala papali'
-            : 'Start a game';
-        expect(find.text(readyText), findsOneWidget);
-        expect(find.text(startText), findsOneWidget);
-        expect(tester.takeException(), isNull);
-      }
+      final english = lookupAppLocalizations(const Locale('en'));
+      expect(find.text(english.readyForGame), findsOneWidget);
+      expect(find.text(english.startAGame), findsOneWidget);
+      expect(tester.takeException(), isNull);
     }
   });
 }

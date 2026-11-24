@@ -3,30 +3,30 @@
   "counterAppBarTitle": "Bala",
   "play": "Bapala",
   "wallet": "Sepache",
-  "profile": "Profaele",
+  "profile": "Boemo ba hau",
   "history": "Nalane",
   "settings": "Litlhophiso",
   "startGame": "Qala papali",
-  "saveFailed": "Ha hoa khoneha ho boloka papali ena. Leka hape",
+  "saveFailed": "Papali ena ha ea khona ho bolokoa. Ka kopo, leka hape.",
   "retry": "Leka hape",
   "appTagline": "Moo leano le kopanang le setso",
   "welcome": "RE U AMOHELA",
-  "readyForGame": "U se u loketse ho bapala?",
+  "readyForGame": "Na u se u loketse ho bapala?",
   "playChess": "Bapala chess",
   "twoPlayersOneDevice": "Libapali tse peli, sesebelisoa se le seng",
-  "gameSetup": "Litlhophiso tsa papali",
+  "gameSetup": "Tlhophiso ea papali",
   "startAGame": "Qala papali",
   "yourSpace": "Sebaka sa hau",
   "recentGames": "Lipapali tsa morao tjena",
   "balanceAndCards": "Chelete e setseng le likarete",
   "ratingAndBadges": "Lintlha le likhau",
-  "themeAndFeedback": "Ponahalo le karabelo",
+  "themeAndFeedback": "Ponahalo le maikutlo",
   "comingSoon": "E tla haufinyane",
   "onlineMatchmaking": "Ho bapala le ba bang inthaneteng",
   "morabaraba": "Morabaraba",
   "tournaments": "Litlholisano",
-  "untimed": "Ntle le nako",
-  "minutesShort": "metsotso e {minutes}",
+  "untimed": "Ntle le moeli oa nako",
+  "minutesShort": "Metsotso e {minutes}",
   "@minutesShort": {
     "placeholders": {
       "minutes": {
@@ -34,29 +34,29 @@
       }
     }
   },
-  "faceToFace": "Lihlooho li shebane",
-  "standard": "Tloaelo",
+  "faceToFace": "Lifahleho li shebane",
+  "standard": "Tloaelehileng",
   "appearance": "Ponahalo",
   "light": "Khanya",
   "dark": "Lefifi",
   "system": "Sistimi",
   "chessPieces": "Likotoana tsa chess",
   "nkhonoMantsopa": "Nkhono Mantsopa",
-  "traditional": "Tsa setso",
-  "multiSensoryFeedback": "Karabelo ea kutlo tse ngata",
-  "hapticsAndSounds": "Ho thothomela le melumo e mekhutšoanyane",
+  "traditional": "E tloaelehileng",
+  "multiSensoryFeedback": "Karabelo ea kutlo tse fapaneng",
+  "hapticsAndSounds": "Ho thothomela le melumo",
   "language": "Puo",
-  "english": "English",
+  "english": "Senyesemane",
   "sesotho": "Sesotho",
-  "couldNotLoadHistory": "Ha hoa khoneha ho bula nalane",
-  "noGamesPlayed": "Ha ho lipapali tse kileng tsa bapaloa",
-  "historyLoadError": "Ha hoa khoneha ho bula nalane: {error}",
+  "couldNotLoadHistory": "Nalane ha ea khona ho buleha",
+  "noGamesPlayed": "Ha ho lipapali tse seng li bapaliloe",
+  "historyLoadError": "Nalane ha ea khona ho buleha: {error}",
   "@historyLoadError": {
     "placeholders": {
       "error": {}
     }
   },
-  "couldNotLoadProfile": "Ha hoa khoneha ho bula profaele: {error}",
+  "couldNotLoadProfile": "Boemo ba hau ha boa khona ho buleha: {error}",
   "@couldNotLoadProfile": {
     "placeholders": {
       "error": {}
@@ -64,23 +64,23 @@
   },
   "recentGamesThisDevice": "Lipapali tsa morao tjena (sesebelisoa sena)",
   "clear": "Hlakola",
-  "couldNotLoadGames": "Ha hoa khoneha ho bula lipapali: {error}",
+  "couldNotLoadGames": "Lipapali ha lia khona ho buleha: {error}",
   "@couldNotLoadGames": {
     "placeholders": {
       "error": {}
     }
   },
-  "noGamesInProfile": "Ha ho lipapali. Bapala e 'ngoe ho tab ea Bapala.",
+  "noGamesInProfile": "Ha ho lipapali tse teng. Bapala e 'ngoe karolong ea Bapala.",
   "rating": "Lintlha",
-  "gamesPlayed": "Tse bapaloang",
-  "wins": "Tse hlotsoeng",
-  "losses": "Tse lahlehileng",
-  "draws": "Tse lekantsoeng",
-  "badgeEarlyAdopter": "Ea qalileng pele",
+  "gamesPlayed": "Lipapali tse bapalitsoeng",
+  "wins": "Litlholo",
+  "losses": "Litahlehelo",
+  "draws": "Lipapali tse lekanyelitsoeng",
+  "badgeEarlyAdopter": "E mong oa ba qalileng",
   "badgeFirstWin": "Tlholo ea pele",
   "badgeGameStreak": "Lipapali tse 10 ka tatellano",
-  "versus": "le",
-  "movesCount": "{count, plural, =1{motsamao o le 1} other{metsamao e {count}}}",
+  "versus": "khahlanong le",
+  "movesCount": "{count, plural, =1{Motsamao o le mong} other{Metsamao e {count}}}",
   "@movesCount": {
     "placeholders": {
       "count": {
@@ -88,41 +88,41 @@
       }
     }
   },
-  "outcomeCheckmate": "ka ho tšoasa morena",
+  "outcomeCheckmate": "ka ho tšoasoa ha morena",
   "outcomeTimeout": "ka lebaka la ho fela ha nako",
-  "outcomeResignation": "ka ho inehela",
-  "outcomeStalemate": "ka ho se khone ho etsa motsamao",
-  "outcomeInsufficientMaterial": "ka lebaka la ho se lekane ha likotoana",
+  "outcomeResignation": "ka lebaka la ho inehela",
+  "outcomeStalemate": "ka lebaka la ho se be le motsamao o molaong",
+  "outcomeInsufficientMaterial": "ka lebaka la ho se lekane ha likotoana tse setseng",
   "outcomeFiftyMove": "ka molao oa metsamao e 50",
-  "outcomeRepetition": "ka ho pheta boemo hararo",
-  "outcomeDrawAgreed": "ka tumellano ea ho lekana",
-  "walletDemoOnly": "Lintlha tsa mohlala feela. Ho kenya chelete, litefiso tsa ho kenela le ho ntša chelete ha li so lumelloe.",
-  "couldNotLoadBalance": "Ha hoa khoneha ho bula chelete e setseng: {error}",
+  "outcomeRepetition": "ka lebaka la ho pheta boemo hararo",
+  "outcomeDrawAgreed": "ka tumellano ea libapali ea ho lekana",
+  "walletDemoOnly": "Tsena ke lintlha tsa teko feela. Ho kenya chelete, ho lefa litefiso tsa ho kenela le ho ntša chelete ha li e-s'o lumelloe.",
+  "couldNotLoadBalance": "Chelete e setseng ha ea khona ho buleha: {error}",
   "@couldNotLoadBalance": {
     "placeholders": {
       "error": {}
     }
   },
-  "couldNotLoadTransactions": "Ha hoa khoneha ho bula litšebelisano: {error}",
+  "couldNotLoadTransactions": "Litšebelisano tsa chelete ha lia khona ho buleha: {error}",
   "@couldNotLoadTransactions": {
     "placeholders": {
       "error": {}
     }
   },
-  "cashBalance": "Chelete",
-  "credits": "Mokitlane",
-  "tournamentBalance": "Tlholisano",
-  "pending": "E emetse",
-  "transactions": "Litšebelisano",
+  "cashBalance": "Chelete e setseng",
+  "credits": "Likhrediti",
+  "tournamentBalance": "Chelete ea litlholisano",
+  "pending": "E sa ntseng e emetsoe",
+  "transactions": "Litšebelisano tsa chelete",
   "depositVia": "Kenya chelete ka {provider}",
   "@depositVia": {
     "placeholders": {
       "provider": {}
     }
   },
-  "dailyChessPrize": "Phephetso ea letsatsi le letsatsi ea chess - sebaka sa pele",
+  "dailyChessPrize": "Moputso oa phephetso ea letsatsi le letsatsi ea chess – sebaka sa pele",
   "championshipEntry": "Tefiso ea ho kenela tlholisano ea setereke sa Maseru",
-  "premiumBoardTheme": "Ponahalo ea boto ea boemo bo holimo",
+  "premiumBoardTheme": "Ponahalo ea boto ea maemo a holimo",
   "withdrawalTo": "Ntša chelete u e ise ho {provider}",
   "@withdrawalTo": {
     "placeholders": {
@@ -130,17 +130,17 @@
     }
   },
   "statusCompleted": "E phethiloe",
-  "statusPending": "E emetse",
+  "statusPending": "E sa ntseng e emetsoe",
   "statusFailed": "E hlolehile",
   "players": "Libapali",
-  "playerOne": "Sebapali sa 1",
-  "playerTwo": "Sebapali sa 2",
-  "player1White": "Sebapali sa 1 (Mosoeu)",
-  "player2Black": "Sebapali sa 2 (Motšo)",
-  "timeControl": "Nako ea papali",
+  "playerOne": "Sebapali sa pele",
+  "playerTwo": "Sebapali sa bobeli",
+  "player1White": "Sebapali sa pele (Mosoeu)",
+  "player2Black": "Sebapali sa bobeli (Motšo)",
+  "timeControl": "Taolo ea nako",
   "increment": "Nako e eketsoang",
   "none": "Ha ho letho",
-  "secondsShort": "+{seconds} mets.",
+  "secondsShort": "+metsotsoana e {seconds}",
   "@secondsShort": {
     "placeholders": {
       "seconds": {
@@ -149,9 +149,9 @@
     }
   },
   "faceToFaceMode": "Mokhoa oa ho bapala le shebane",
-  "rotateBlackPiecesDescription": "Fetolela likotoana tsa Motšo hore mohanyetsi a li bale",
+  "rotateBlackPiecesDescription": "Fetola likotoana tsa Motšo hore mohanyetsi a li bone hantle",
   "gameOver": "Papali e felile",
-  "playerInCheck": "Morena oa {player} o kotsing",
+  "playerInCheck": "Morena oa {player} o hlasetsoe",
   "@playerInCheck": {
     "placeholders": {
       "player": {}
@@ -165,21 +165,21 @@
   },
   "newGame": "Papali e ncha",
   "resign": "Inehela",
-  "draw": "Lekana",
-  "leaveGame": "U tlohe papaling?",
-  "gameLostOnLeave": "Papali ena e tla lahleha.",
-  "leave": "Tloha",
-  "restart": "Qala hape?",
-  "startNewGameQuestion": "U qale papali e ncha?",
-  "drawQuestion": "Ho lekane?",
-  "drawAgreementQuestion": "Na libapali ka bobeli li lumellana ho lekana?",
-  "agree": "Lumellana",
-  "whoIsResigning": "Ke mang ea inehelang?",
+  "draw": "Lekanya",
+  "leaveGame": "Na u batla ho tsoa papaling?",
+  "gameLostOnLeave": "Ha u ka tsoa, u tla lahleheloa ke papali ena.",
+  "leave": "Tsoa",
+  "restart": "Na u batla ho qala hape?",
+  "startNewGameQuestion": "Na u batla ho qala papali e ncha?",
+  "drawQuestion": "Na papali e lekane?",
+  "drawAgreementQuestion": "Na libapali ka bobeli li lumellana hore papali e lekane?",
+  "agree": "Kea lumela",
+  "whoIsResigning": "Ke sebapali sefe se inehelang?",
   "whiteSide": "Mosoeu",
   "blackSide": "Motšo",
   "whiteToStart": "Mosoeu o qala",
-  "promotePawn": "Phahamisetsa lesole",
-  "drawHeading": "Ho lekana",
+  "promotePawn": "Phahamisetsa lesole boemong bo phahameng",
+  "drawHeading": "Papali e lekane",
   "winnerWins": "{winner} o hlotse",
   "@winnerWins": {
     "placeholders": {
