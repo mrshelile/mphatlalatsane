@@ -20,6 +20,8 @@ void main() {
     final sesotho = lookupAppLocalizations(const Locale('st'));
     expect(find.text(sesotho.readyForGame), findsOneWidget);
     expect(find.text(sesotho.startAGame), findsOneWidget);
+    final context = tester.element(find.text(sesotho.readyForGame));
+    expect(MaterialLocalizations.of(context).copyButtonLabel, 'Kopitsa');
   });
 
   testWidgets('the Settings language selector switches the whole app', (

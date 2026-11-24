@@ -39,11 +39,75 @@ class MphApp extends ConsumerWidget {
   }
 }
 
-class _SesothoMaterialLocalizations
-    extends LocalizationsDelegate<MaterialLocalizations> {
+class _SesothoMaterialLocalizations extends DefaultMaterialLocalizations {
   const _SesothoMaterialLocalizations();
 
-  static const delegate = _SesothoMaterialLocalizations();
+  static const delegate = _SesothoMaterialLocalizationsDelegate();
+
+  @override
+  String get openAppDrawerTooltip => 'Bula lenane';
+
+  @override
+  String get backButtonTooltip => 'Khutlela morao';
+
+  @override
+  String get clearButtonTooltip => 'Hlakola mongolo';
+
+  @override
+  String get closeButtonTooltip => 'Koala';
+
+  @override
+  String get deleteButtonTooltip => 'Tlosa';
+
+  @override
+  String get moreButtonTooltip => 'Tse ling';
+
+  @override
+  String get searchFieldLabel => 'Batla';
+
+  @override
+  String get currentDateLabel => 'Kajeno';
+
+  @override
+  String get selectedDateLabel => 'E khethiloeng';
+
+  @override
+  String get cancelButtonLabel => 'Hlakola';
+
+  @override
+  String get closeButtonLabel => 'Koala';
+
+  @override
+  String get continueButtonLabel => 'Tsoela pele';
+
+  @override
+  String get copyButtonLabel => 'Kopitsa';
+
+  @override
+  String get cutButtonLabel => 'Seha';
+
+  @override
+  String get pasteButtonLabel => 'Manamisa';
+
+  @override
+  String get selectAllButtonLabel => 'Khetha tsohle';
+
+  @override
+  String get shareButtonLabel => 'Arolelana';
+
+  @override
+  String get okButtonLabel => 'Ho lokile';
+
+  @override
+  String get modalBarrierDismissLabel => 'Koala';
+
+  @override
+  String get menuDismissLabel => 'Koala lenane';
+}
+
+class _SesothoMaterialLocalizationsDelegate
+    extends LocalizationsDelegate<MaterialLocalizations> {
+  const _SesothoMaterialLocalizationsDelegate();
 
   @override
   bool isSupported(Locale locale) => locale.languageCode == 'st';
@@ -51,11 +115,11 @@ class _SesothoMaterialLocalizations
   @override
   Future<MaterialLocalizations> load(Locale locale) =>
       SynchronousFuture<MaterialLocalizations>(
-        const DefaultMaterialLocalizations(),
+        const _SesothoMaterialLocalizations(),
       );
 
   @override
-  bool shouldReload(_SesothoMaterialLocalizations old) => false;
+  bool shouldReload(_SesothoMaterialLocalizationsDelegate old) => false;
 }
 
 class _SesothoCupertinoLocalizations
