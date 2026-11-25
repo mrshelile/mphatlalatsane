@@ -35,3 +35,19 @@ String? authErrorMessage(AsyncValue<void> state, AppLocalizations l10n) {
   }
   return error is AuthFailure ? error.message : l10n.authGenericError;
 }
+
+String? authResetRequestErrorMessage(
+  AsyncValue<void> state,
+  AppLocalizations l10n,
+) {
+  final error = state.asError?.error;
+  if (error == null) {
+    return null;
+  }
+  final message = error is AuthFailure ? error.message : error.toString();
+  final isNetworkOrRateLimit = RegExp(
+    r'network|socket|connection|fetch|timeout|timed out|rate[\s_-]?limit|too many requests|429|retryablefetchexception',
+    caseSensitive: false,
+  ).hasMatch(message);
+  return isNetworkOrRateLimit ? l10n.authResetRequestError : null;
+}

@@ -205,5 +205,13 @@
   "authPasswordMismatch": "Passwords do not match.",
   "authCheckInboxTitle": "Check your inbox",
   "authCheckInboxMessage": "We sent a confirmation link. Check your inbox to continue.",
-  "authGenericError": "Something went wrong. Please try again."
+  "authGenericError": "Something went wrong. Please try again.",
+  "authForgotPasswordTitle": "Forgot password",
+  "authForgotPasswordAction": "Send reset link",
+  "authResetPasswordTitle": "Reset password",
+  "authNewPassword": "New password",
+  "authResetPasswordAction": "Update password",
+  "authResetNeutralMessage": "If an account exists for that email, we sent a reset link.",
+  "authResetRequestError": "We couldn't send that request right now. Please try again later.",
+  "authPasswordUpdated": "Your password has been updated."
 }

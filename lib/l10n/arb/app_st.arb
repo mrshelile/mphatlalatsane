@@ -205,5 +205,13 @@
   "authPasswordMismatch": "Liphasewete ha li tšoane.",
   "authCheckInboxTitle": "Sheba lebokose la hao la imeile",
   "authCheckInboxMessage": "Re rometse sehokelo sa netefatso. Ka kopo, sheba lebokose la hao la imeile hore u tsoele pele.",
-  "authGenericError": "Ho bile le bothata. Ka kopo, leka hape."
+  "authGenericError": "Ho bile le bothata. Ka kopo, leka hape.",
+  "authForgotPasswordTitle": "U lebetse phasewete?",
+  "authForgotPasswordAction": "Romela sehokelo sa ho seta phasewete bocha",
+  "authResetPasswordTitle": "Seta phasewete bocha",
+  "authNewPassword": "Phasewete e ncha",
+  "authResetPasswordAction": "Ntlafatsa phasewete",
+  "authResetNeutralMessage": "Haeba ak'haonte e teng bakeng sa imeile eo, re rometse sehokelo sa ho seta phasewete bocha.",
+  "authResetRequestError": "Ha re khone ho romela kopo hona joale. Ka kopo, leka hape hamorao.",
+  "authPasswordUpdated": "Phasewete ea hau e ntlafalitsoe."
 }
