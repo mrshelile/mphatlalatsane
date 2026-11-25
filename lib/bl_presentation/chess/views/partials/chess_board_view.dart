@@ -11,12 +11,16 @@ class ChessBoardView extends StatelessWidget {
     required this.rotateBlackPieces,
     required this.onTap,
     this.showLegalMoves = true,
+    this.flipBoard = false,
+    this.inputEnabled = true,
     super.key,
   });
 
   final ChessState state;
   final bool rotateBlackPieces;
   final bool showLegalMoves;
+  final bool flipBoard;
+  final bool inputEnabled;
   final ValueChanged<int> onTap;
 
   @override
@@ -52,7 +56,7 @@ class ChessBoardView extends StatelessWidget {
   }
 
   Widget _square(int r, int c, double cell, int? checkSq, MphPalette palette) {
-    final sq = r * 8 + c;
+    final sq = flipBoard ? (7 - r) * 8 + (7 - c) : r * 8 + c;
     final dark = (r + c).isOdd;
     final piece = state.position.board[sq];
     final last = state.lastMove;
@@ -68,7 +72,7 @@ class ChessBoardView extends StatelessWidget {
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: () => onTap(sq),
+      onTap: inputEnabled ? () => onTap(sq) : null,
       child: SizedBox(
         width: cell,
         height: cell,
@@ -105,13 +109,16 @@ class ChessBoardView extends StatelessWidget {
               Positioned(
                 left: 2,
                 top: 1,
-                child: Text('${8 - r}', style: labelStyle),
+                child: Text('${flipBoard ? r + 1 : 8 - r}', style: labelStyle),
               ),
             if (r == 7)
               Positioned(
                 right: 2,
                 bottom: 0,
-                child: Text('abcdefgh'[c], style: labelStyle),
+                child: Text(
+                  flipBoard ? 'hgfedcba'[c] : 'abcdefgh'[c],
+                  style: labelStyle,
+                ),
               ),
             if (piece != null)
               PieceGlyph(

@@ -293,7 +293,7 @@ class HomeScreen extends ConsumerWidget {
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 24, 16, 10),
                 child: Text(
-                  l10n.comingSoon,
+                  l10n.moreGames,
                   style: Theme.of(context).textTheme.titleMedium
                       ?.copyWith(fontWeight: FontWeight.w800),
                 ),
@@ -306,9 +306,11 @@ class HomeScreen extends ConsumerWidget {
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   children: [
-                    _ComingSoonTile(
+                    _OnlineEntryTile(
                       icon: Icons.public_rounded,
                       title: l10n.onlineMatchmaking,
+                      status: l10n.onlineLobbyEntryStatus,
+                      onTap: () => context.push(AppRoutes.online),
                     ),
                     _ComingSoonTile(
                       icon: Icons.grid_on_rounded,
@@ -335,6 +337,72 @@ class HomeScreen extends ConsumerWidget {
       context: context,
       isScrollControlled: true,
       builder: (_) => const GameSetupSheet(),
+    );
+  }
+}
+
+class _OnlineEntryTile extends StatelessWidget {
+  const _OnlineEntryTile({
+    required this.icon,
+    required this.title,
+    required this.status,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String status;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = Theme.of(context).extension<MphPalette>()!;
+    return Material(
+      color: palette.surface,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: Container(
+          width: 260,
+          margin: const EdgeInsets.only(right: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: palette.outline),
+          ),
+          child: Row(
+            children: [
+              Icon(icon, color: palette.green, size: 22),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodyMedium
+                          ?.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                    Text(
+                      status,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.arrow_forward_rounded, size: 18),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

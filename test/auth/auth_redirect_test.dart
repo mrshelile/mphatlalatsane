@@ -30,6 +30,11 @@ void main() {
       }
     });
 
+    test('signed-out lobby and game routes redirect to sign in', () {
+      expect(authRedirect(null, false, '/online'), '/auth/login');
+      expect(authRedirect(null, false, '/online/game/game-id'), '/auth/login');
+    });
+
     test('redirects signed-in users away from auth routes', () {
       expect(authRedirect(signedInUser, false, '/auth/login'), '/home');
       expect(authRedirect(signedInUser, false, '/auth/register'), '/home');

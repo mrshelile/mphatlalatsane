@@ -9,10 +9,14 @@ import 'package:mphatlalatsane/bl_presentation/online/controllers/online_clock.d
 import 'package:mphatlalatsane/bl_presentation/online/controllers/online_controller_state.dart';
 import 'package:mphatlalatsane/bl_presentation/online/controllers/online_providers.dart';
 import 'package:mphatlalatsane/bl_presentation/online/data/online_game_reconciliation.dart';
-import 'package:mphatlalatsane/bl_presentation/online/data/supabase_online_game_repository.dart';
 import 'package:mphatlalatsane/bl_presentation/online/data/uci.dart';
 
-final onlineGameControllerProvider = NotifierProvider.autoDispose
+final AutoDisposeNotifierProviderFamily<
+  OnlineGameController,
+  OnlineGameState,
+  String
+>
+onlineGameControllerProvider = NotifierProvider.autoDispose
     .family<OnlineGameController, OnlineGameState, String>(
       OnlineGameController.new,
     );
@@ -28,6 +32,9 @@ class OnlineGameController
   bool _disposed = false;
   bool _actionInFlight = false;
   bool _reconnecting = false;
+  Future<bool>? _refreshFuture;
+  bool _refreshQueued = false;
+  bool _preserveErrorQueued = false;
 
   OnlineGameRepository get _repository =>
       ref.read(onlineGameRepositoryProvider);
@@ -48,9 +55,7 @@ class OnlineGameController
   }
 
   Future<void> _initialize() async {
-    final loaded = await _refreshFromServer();
-    if (_disposed || !loaded) return;
-    _subscribe();
+    await refresh();
   }
 
   void _subscribe() {
@@ -92,13 +97,49 @@ class OnlineGameController
     _reconnecting = false;
   }
 
-  Future<bool> refresh() => _refreshFromServer();
+  Future<bool> refresh() async {
+    final loaded = await _refreshFromServer();
+    if (loaded && !_disposed && _watch == null) _subscribe();
+    return loaded;
+  }
 
-  Future<bool> _refreshFromServer({bool preserveError = false}) async {
+  Future<bool> _refreshFromServer({bool preserveError = false}) {
+    if (_disposed) return Future.value(false);
+    final runningRefresh = _refreshFuture;
+    if (runningRefresh != null) {
+      _refreshQueued = true;
+      _preserveErrorQueued |= preserveError;
+      return runningRefresh;
+    }
+
+    final completer = Completer<bool>();
+    _refreshFuture = completer.future;
+    unawaited(_runRefreshLoop(completer, preserveError));
+    return completer.future;
+  }
+
+  Future<void> _runRefreshLoop(
+    Completer<bool> completer,
+    bool preserveError,
+  ) async {
+    var loaded = false;
+    var shouldPreserveError = preserveError;
+    do {
+      _refreshQueued = false;
+      loaded = await _fetchAndApply(preserveError: shouldPreserveError);
+      shouldPreserveError = _preserveErrorQueued;
+      _preserveErrorQueued = false;
+    } while (_refreshQueued && !_disposed);
+    _refreshFuture = null;
+    completer.complete(loaded);
+  }
+
+  Future<bool> _fetchAndApply({bool preserveError = false}) async {
     if (_disposed) return false;
     try {
       final game = await _repository.getGame(_gameId);
       final incomingMoves = await _repository.getMoves(_gameId);
+      await _repository.getServerTime();
       if (_disposed) return false;
 
       final currentGame = state.game;
@@ -214,7 +255,10 @@ class OnlineGameController
     }
   }
 
-  Future<bool> resign() => _runGameAction(_repository.resign);
+  Future<bool> resign() {
+    if (state.phase != OnlineGamePhase.active) return Future.value(false);
+    return _runGameAction(_repository.resign);
+  }
 
   Future<bool> claimTimeout() {
     if (state.clock?.canClaimTimeout != true) return Future.value(false);
@@ -230,23 +274,27 @@ class OnlineGameController
     try {
       final result = await action(_gameId);
       if (result.accepted == false) {
-        state = state.copyWith(
-          errorMessage:
-              'The action was not accepted. The game has been refreshed.',
-        );
+        if (!_disposed) {
+          state = state.copyWith(
+            errorMessage:
+                'The action was not accepted. The game has been refreshed.',
+          );
+        }
         await _refreshFromServer(preserveError: true);
         return false;
       }
       await _refreshFromServer();
       return true;
     } on OnlineGameRepositoryFailure catch (failure) {
-      state = state.copyWith(errorMessage: failure.message);
+      if (!_disposed) state = state.copyWith(errorMessage: failure.message);
       await _refreshFromServer(preserveError: true);
       return false;
     } on Exception {
-      state = state.copyWith(
-        errorMessage: 'Connection problem. The action was not accepted.',
-      );
+      if (!_disposed) {
+        state = state.copyWith(
+          errorMessage: 'Connection problem. The action was not accepted.',
+        );
+      }
       await _refreshFromServer(preserveError: true);
       return false;
     } finally {
@@ -269,24 +317,28 @@ class OnlineGameController
     _clockTimer = null;
     if (status != OnlineGameStatus.active) return;
     _clockTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (_disposed) return;
-      final game = state.game;
-      if (game == null || game.status != OnlineGameStatus.active) return;
-      state = state.copyWith(
-        clock: calculateOnlineClock(
-          game: game,
-          serverTimeOffset: _repository.serverTimeOffset,
-          localNow: ref.read(onlineNowProvider)(),
-          userId: ref.read(currentUserProvider)?.id,
-        ),
-      );
+      refreshClockDisplay();
     });
   }
 
+  void refreshClockDisplay() {
+    if (_disposed) return;
+    final game = state.game;
+    if (game == null || game.status != OnlineGameStatus.active) return;
+    state = state.copyWith(
+      clock: calculateOnlineClock(
+        game: game,
+        serverTimeOffset: _repository.serverTimeOffset,
+        localNow: ref.read(onlineNowProvider)(),
+        userId: ref.read(currentUserProvider)?.id,
+      ),
+    );
+  }
+
   @override
-  void didChangeAppLifecycleState(AppLifecycleState lifecycleState) {
-    if (lifecycleState == AppLifecycleState.resumed) {
-      unawaited(_refreshFromServer());
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(refresh());
     }
   }
 

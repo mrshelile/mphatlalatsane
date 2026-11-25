@@ -1,6 +1,8 @@
 import 'package:data_layer/data_layer.dart';
 
 class OnlineClockReading {
+  // Keep the explicit type name for this public constructor.
+  // ignore: unnecessary_type_name_in_constructor
   const OnlineClockReading({
     required this.whiteMs,
     required this.blackMs,

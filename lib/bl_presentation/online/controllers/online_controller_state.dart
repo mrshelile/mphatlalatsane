@@ -3,6 +3,9 @@ import 'package:data_layer/data_layer.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:mphatlalatsane/bl_presentation/online/controllers/online_clock.dart';
 
+// Freezed requires explicit type names for generated factory constructors.
+// ignore_for_file: unnecessary_type_name_in_constructor
+
 part 'online_controller_state.freezed.dart';
 
 enum OnlineGamePhase {

@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:data_layer/data_layer.dart';
 
 class FakeOnlineGameRepository implements OnlineGameRepository {
+  // Keep the explicit type name in this fixture constructor.
+  // ignore: unnecessary_type_name_in_constructor
   FakeOnlineGameRepository({
     Map<String, OnlineGame> games = const {},
     Map<String, List<OnlineGameMove>> moves = const {},
@@ -17,13 +19,14 @@ class FakeOnlineGameRepository implements OnlineGameRepository {
   final Map<String, List<OnlineGameMove>> moves;
   final String? currentUserId;
   final Map<String, OnlinePlayerSummary> players = {};
-  final Map<String, List<_FakeWatch>> gameWatches = {};
-  final List<_FakeWatch> lobbyWatches = [];
+  final Map<String, List<_FakeWatch>> _gameWatches = {};
+  final List<_FakeWatch> _lobbyWatches = [];
 
   int getWaitingGamesCalls = 0;
   int getPlayersByIdsCalls = 0;
   int getGameCalls = 0;
   int getMovesCalls = 0;
+  int getServerTimeCalls = 0;
   int createGameCalls = 0;
   int joinGameCalls = 0;
   int cancelGameCalls = 0;
@@ -41,7 +44,11 @@ class FakeOnlineGameRepository implements OnlineGameRepository {
     accepted: true,
   );
   Completer<OnlineGameActionResult>? submitMoveCompleter;
+  Completer<OnlineGameActionResult>? resignCompleter;
+  Completer<OnlineGameActionResult>? claimTimeoutCompleter;
   String nextCreatedGameId = 'created-game';
+
+  int gameWatchCount(String gameId) => _gameWatches[gameId]?.length ?? 0;
 
   @override
   Duration serverTimeOffset = Duration.zero;
@@ -87,25 +94,25 @@ class FakeOnlineGameRepository implements OnlineGameRepository {
   @override
   OnlineGameWatch watchLobby() {
     final watch = _FakeWatch(_onWatchCancelled);
-    lobbyWatches.add(watch);
+    _lobbyWatches.add(watch);
     return watch.value;
   }
 
   @override
   OnlineGameWatch watchGame(String gameId) {
     final watch = _FakeWatch(_onWatchCancelled);
-    gameWatches.putIfAbsent(gameId, () => []).add(watch);
+    _gameWatches.putIfAbsent(gameId, () => []).add(watch);
     return watch.value;
   }
 
   void emitLobbyChange() {
-    for (final watch in lobbyWatches) {
+    for (final watch in _lobbyWatches) {
       watch.emitChange();
     }
   }
 
   void emitGameChange(String gameId, {OnlineGameConnectionStatus? status}) {
-    final watches = gameWatches[gameId] ?? const [];
+    final watches = _gameWatches[gameId] ?? const [];
     if (status != null) {
       for (final watch in watches) {
         watch.emitStatus(status);
@@ -144,7 +151,10 @@ class FakeOnlineGameRepository implements OnlineGameRepository {
   }
 
   @override
-  Future<DateTime> getServerTime() async => DateTime.utc(2026);
+  Future<DateTime> getServerTime() async {
+    getServerTimeCalls++;
+    return DateTime.utc(2026);
+  }
 
   @override
   Future<OnlineGameActionResult> submitMove({
@@ -157,12 +167,14 @@ class FakeOnlineGameRepository implements OnlineGameRepository {
     if (failure != null) throw failure;
     return submitMoveCompleter == null
         ? submitMoveResult
-        : submitMoveCompleter!.future;
+        : await submitMoveCompleter!.future;
   }
 
   @override
   Future<OnlineGameActionResult> resign(String gameId) async {
     resignCalls++;
+    final completer = resignCompleter;
+    if (completer != null) return await completer.future;
     return const OnlineGameActionResult(
       status: OnlineGameStatus.finished,
       result: OnlineGameResult.black,
@@ -173,6 +185,8 @@ class FakeOnlineGameRepository implements OnlineGameRepository {
   @override
   Future<OnlineGameActionResult> claimTimeout(String gameId) async {
     claimTimeoutCalls++;
+    final completer = claimTimeoutCompleter;
+    if (completer != null) return await completer.future;
     return const OnlineGameActionResult(
       status: OnlineGameStatus.finished,
       result: OnlineGameResult.black,
@@ -182,6 +196,8 @@ class FakeOnlineGameRepository implements OnlineGameRepository {
 }
 
 class _FakeWatch {
+  // Keep the explicit type name in this fixture constructor.
+  // ignore: unnecessary_type_name_in_constructor
   _FakeWatch(this.onCancel) {
     value = OnlineGameWatch(
       changes: changes.stream,

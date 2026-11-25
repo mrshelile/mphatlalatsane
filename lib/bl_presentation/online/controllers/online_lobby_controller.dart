@@ -1,23 +1,29 @@
 import 'dart:async';
 
 import 'package:data_layer/data_layer.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mphatlalatsane/bl_presentation/auth/controllers/auth_controller.dart';
 import 'package:mphatlalatsane/bl_presentation/online/controllers/online_controller_state.dart';
 import 'package:mphatlalatsane/bl_presentation/online/controllers/online_providers.dart';
 
-final onlineLobbyControllerProvider =
+final AutoDisposeNotifierProvider<OnlineLobbyController, OnlineLobbyState>
+onlineLobbyControllerProvider =
     NotifierProvider.autoDispose<OnlineLobbyController, OnlineLobbyState>(
       OnlineLobbyController.new,
     );
 
-class OnlineLobbyController extends AutoDisposeNotifier<OnlineLobbyState> {
+class OnlineLobbyController extends AutoDisposeNotifier<OnlineLobbyState>
+    with WidgetsBindingObserver {
   Timer? _refreshTimer;
   OnlineGameWatch? _watch;
   StreamSubscription<void>? _changesSubscription;
   StreamSubscription<OnlineGameConnectionStatus>? _statusSubscription;
   bool _disposed = false;
-  bool _loading = false;
+  Future<void>? _refreshFuture;
+  bool _refreshQueued = false;
+  bool _preserveActionErrorQueued = false;
+  bool _active = true;
 
   OnlineGameRepository get _repository =>
       ref.read(onlineGameRepositoryProvider);
@@ -25,18 +31,45 @@ class OnlineLobbyController extends AutoDisposeNotifier<OnlineLobbyState> {
   @override
   OnlineLobbyState build() {
     _disposed = false;
+    _active = true;
+    WidgetsBinding.instance.addObserver(this);
     ref.onDispose(() {
       _disposed = true;
-      _refreshTimer?.cancel();
+      _stopRefreshTimer();
+      WidgetsBinding.instance.removeObserver(this);
       unawaited(_cancelWatch());
     });
 
+    _startRefreshTimer();
+    unawaited(Future<void>.microtask(_initialize));
+    return const OnlineLobbyState(isLoading: true);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _active = true;
+      _startRefreshTimer();
+      unawaited(refresh());
+    } else if (state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.paused ||
+        state == AppLifecycleState.detached) {
+      _active = false;
+      _stopRefreshTimer();
+    }
+  }
+
+  void _startRefreshTimer() {
+    if (!_active || _disposed || _refreshTimer != null) return;
     _refreshTimer = Timer.periodic(
       const Duration(seconds: 10),
       (_) => unawaited(refresh()),
     );
-    unawaited(Future<void>.microtask(_initialize));
-    return const OnlineLobbyState(isLoading: true);
+  }
+
+  void _stopRefreshTimer() {
+    _refreshTimer?.cancel();
+    _refreshTimer = null;
   }
 
   Future<void> _initialize() async {
@@ -55,8 +88,37 @@ class OnlineLobbyController extends AutoDisposeNotifier<OnlineLobbyState> {
   }
 
   Future<void> refresh({bool preserveActionError = false}) async {
-    if (_disposed || _loading) return;
-    _loading = true;
+    if (_disposed) return;
+    final runningRefresh = _refreshFuture;
+    if (runningRefresh != null) {
+      _refreshQueued = true;
+      _preserveActionErrorQueued |= preserveActionError;
+      return await runningRefresh;
+    }
+
+    final completer = Completer<void>();
+    _refreshFuture = completer.future;
+    unawaited(_runRefreshLoop(completer, preserveActionError));
+    return await completer.future;
+  }
+
+  Future<void> _runRefreshLoop(
+    Completer<void> completer,
+    bool preserveActionError,
+  ) async {
+    var shouldPreserveActionError = preserveActionError;
+    do {
+      _refreshQueued = false;
+      await _refreshOnce(shouldPreserveActionError);
+      shouldPreserveActionError = _preserveActionErrorQueued;
+      _preserveActionErrorQueued = false;
+    } while (_refreshQueued && !_disposed);
+    _refreshFuture = null;
+    completer.complete();
+  }
+
+  Future<void> _refreshOnce(bool preserveActionError) async {
+    if (_disposed) return;
     state = state.copyWith(
       isLoading: state.openGames.isEmpty && state.myWaitingGames.isEmpty,
       errorMessage: null,
@@ -71,19 +133,27 @@ class OnlineLobbyController extends AutoDisposeNotifier<OnlineLobbyState> {
           .toSet();
       final players = await _repository.getPlayersByIds(hostIds);
       if (_disposed) return;
+      final myWaitingGames = userId == null
+          ? const <OnlineGame>[]
+          : games
+                .where(
+                  (game) =>
+                      game.isWaiting &&
+                      (game.whiteId == userId || game.blackId == userId),
+                )
+                .toList();
+      final openGames = userId == null
+          ? games
+          : games
+                .where(
+                  (game) => game.whiteId != userId && game.blackId != userId,
+                )
+                .toList();
 
       state = state.copyWith(
         isLoading: false,
-        openGames: games,
-        myWaitingGames: userId == null
-            ? const []
-            : games
-                  .where(
-                    (game) =>
-                        game.isWaiting &&
-                        (game.whiteId == userId || game.blackId == userId),
-                  )
-                  .toList(),
+        openGames: openGames,
+        myWaitingGames: myWaitingGames,
         playersById: players,
       );
     } on OnlineGameRepositoryFailure catch (failure) {
@@ -97,8 +167,6 @@ class OnlineLobbyController extends AutoDisposeNotifier<OnlineLobbyState> {
           errorMessage: 'The lobby could not be loaded. Please retry.',
         );
       }
-    } finally {
-      _loading = false;
     }
   }
 
@@ -118,11 +186,15 @@ class OnlineLobbyController extends AutoDisposeNotifier<OnlineLobbyState> {
       await refresh();
       return gameId;
     } on OnlineGameRepositoryFailure catch (failure) {
-      state = state.copyWith(actionErrorMessage: failure.message);
+      if (!_disposed) {
+        state = state.copyWith(actionErrorMessage: failure.message);
+      }
     } on Exception {
-      state = state.copyWith(
-        actionErrorMessage: 'The game could not be created. Please retry.',
-      );
+      if (!_disposed) {
+        state = state.copyWith(
+          actionErrorMessage: 'The game could not be created. Please retry.',
+        );
+      }
     } finally {
       if (!_disposed) state = state.copyWith(isActionLoading: false);
     }
@@ -137,8 +209,9 @@ class OnlineLobbyController extends AutoDisposeNotifier<OnlineLobbyState> {
       await _repository.joinGame(gameId);
       succeeded = true;
     } on OnlineGameRepositoryFailure catch (failure) {
-      if (!_disposed)
+      if (!_disposed) {
         state = state.copyWith(actionErrorMessage: failure.message);
+      }
     } on Exception {
       if (!_disposed) {
         state = state.copyWith(
@@ -160,8 +233,9 @@ class OnlineLobbyController extends AutoDisposeNotifier<OnlineLobbyState> {
       await refresh();
       return true;
     } on OnlineGameRepositoryFailure catch (failure) {
-      if (!_disposed)
+      if (!_disposed) {
         state = state.copyWith(actionErrorMessage: failure.message);
+      }
     } on Exception {
       if (!_disposed) {
         state = state.copyWith(

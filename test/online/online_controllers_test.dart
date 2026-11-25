@@ -42,9 +42,9 @@ void main() {
           fen: _startingFen,
         ),
       };
-      final repository = FakeOnlineGameRepository(games: games);
-      repository.players['player-1'] = _player('player-1', 'white_host');
-      repository.players['player-2'] = _player('player-2', 'black_host');
+      final repository = FakeOnlineGameRepository(games: games)
+        ..players['player-1'] = _player('player-1', 'white_host')
+        ..players['player-2'] = _player('player-2', 'black_host');
       final container = _container(repository, auth);
       final subscription = container.listen(
         onlineLobbyControllerProvider,
@@ -58,10 +58,11 @@ void main() {
 
       await _waitUntil(
         () =>
-            container.read(onlineLobbyControllerProvider).openGames.length == 2,
+            container.read(onlineLobbyControllerProvider).openGames.length == 1,
       );
       final state = container.read(onlineLobbyControllerProvider);
 
+      expect(state.openGames.map((game) => game.id), ['theirs']);
       expect(state.myWaitingGames.map((game) => game.id), ['mine']);
       expect(repository.getPlayersByIdsCalls, 1);
       expect(repository.lastPlayerIds.toSet(), {'player-1', 'player-2'});
@@ -78,16 +79,16 @@ void main() {
       repository.emitLobbyChange();
       await _waitUntil(
         () =>
-            container.read(onlineLobbyControllerProvider).openGames.length == 3,
+            container.read(onlineLobbyControllerProvider).openGames.length == 2,
       );
     });
 
     test('failed join exposes an error and refetches the lobby', () async {
       final auth = _auth();
-      final repository = FakeOnlineGameRepository();
-      repository.joinGameFailure = const OnlineGameRepositoryFailure(
-        message: 'This game is not available.',
-      );
+      final repository = FakeOnlineGameRepository()
+        ..joinGameFailure = const OnlineGameRepositoryFailure(
+          message: 'This game is not available.',
+        );
       final container = _container(repository, auth);
       final subscription = container.listen(
         onlineLobbyControllerProvider,
@@ -100,7 +101,7 @@ void main() {
       });
       await _waitUntil(
         () =>
-            repository.gameWatches.isNotEmpty ||
+            repository.gameWatchCount('missing') > 0 ||
             repository.getWaitingGamesCalls > 0,
       );
       final before = repository.getWaitingGamesCalls;
@@ -155,7 +156,7 @@ void main() {
         );
         expect(repository.getGameCalls, 1);
         expect(repository.getMovesCalls, 1);
-        expect(repository.gameWatches['game-1'], hasLength(1));
+        expect(repository.gameWatchCount('game-1'), 1);
 
         repository.games['game-1'] = _game(
           id: 'game-1',
@@ -190,7 +191,6 @@ void main() {
         status: OnlineGameStatus.active,
         ply: 2,
         fen: _afterE4Fen,
-        turn: OnlineGameTurn.white,
       );
       final repository = FakeOnlineGameRepository(
         games: {'game-1': game},
@@ -300,10 +300,10 @@ void main() {
 
     test('rolls back a rejected optimistic move and refetches', () async {
       final auth = _auth();
-      final repository = _activeRepository();
-      repository.submitMoveFailure = const OnlineGameRepositoryFailure(
-        message: 'That move is not legal.',
-      );
+      final repository = _activeRepository()
+        ..submitMoveFailure = const OnlineGameRepositoryFailure(
+          message: 'That move is not legal.',
+        );
       final container = _container(repository, auth);
       final subscription = container.listen(
         onlineGameControllerProvider('game-1'),
@@ -374,6 +374,42 @@ void main() {
       expect(await first, isFalse);
     });
 
+    test('protects resign actions from duplicate in-flight calls', () async {
+      final auth = _auth();
+      final repository = _activeRepository()
+        ..resignCompleter = Completer<OnlineGameActionResult>();
+      final container = _container(repository, auth);
+      final subscription = container.listen(
+        onlineGameControllerProvider('game-1'),
+        (_, _) {},
+      );
+      addTearDown(() async {
+        subscription.close();
+        container.dispose();
+        await auth.dispose();
+      });
+      await _waitUntil(
+        () =>
+            container.read(onlineGameControllerProvider('game-1')).phase ==
+            OnlineGamePhase.active,
+      );
+
+      final first = container
+          .read(onlineGameControllerProvider('game-1').notifier)
+          .resign();
+      expect(
+        await container
+            .read(onlineGameControllerProvider('game-1').notifier)
+            .resign(),
+        isFalse,
+      );
+      expect(repository.resignCalls, 1);
+      repository.resignCompleter!.complete(
+        const OnlineGameActionResult(status: OnlineGameStatus.finished),
+      );
+      expect(await first, isTrue);
+    });
+
     test(
       'accepted-false timeout refetches the finished server state',
       () async {
@@ -438,18 +474,14 @@ void main() {
           container.dispose();
           await auth.dispose();
         });
-        await _waitUntil(
-          () => repository.gameWatches['game-1']?.isNotEmpty == true,
-        );
+        await _waitUntil(() => repository.gameWatchCount('game-1') > 0);
         final gameCalls = repository.getGameCalls;
 
         repository.emitGameChange(
           'game-1',
           status: OnlineGameConnectionStatus.channelError,
         );
-        await _waitUntil(
-          () => (repository.gameWatches['game-1']?.length ?? 0) == 2,
-        );
+        await _waitUntil(() => repository.gameWatchCount('game-1') == 2);
         await _waitUntil(() => repository.getGameCalls > gameCalls);
 
         expect(repository.getMovesCalls, greaterThan(1));
@@ -489,6 +521,53 @@ void main() {
       expect(repository.getMovesCalls, greaterThan(1));
     });
 
+    test('clock ticker only updates display and never ends the game', () async {
+      final auth = _auth();
+      var fakeNow = DateTime.utc(2026, 11, 25, 12);
+      final repository = FakeOnlineGameRepository(
+        games: {
+          'game-1': _game(
+            id: 'game-1',
+            whiteId: 'user-1',
+            blackId: 'user-2',
+            status: OnlineGameStatus.active,
+            ply: 0,
+            fen: _startingFen,
+          ).copyWith(whiteMs: 1000, lastMoveAt: fakeNow),
+        },
+      );
+      final container = _container(repository, auth, now: () => fakeNow);
+      final subscription = container.listen(
+        onlineGameControllerProvider('game-1'),
+        (_, _) {},
+      );
+      addTearDown(() async {
+        subscription.close();
+        container.dispose();
+        await auth.dispose();
+      });
+      await _waitUntil(
+        () =>
+            container.read(onlineGameControllerProvider('game-1')).phase ==
+            OnlineGamePhase.active,
+      );
+      expect(
+        container.read(onlineGameControllerProvider('game-1')).clock?.whiteMs,
+        1000,
+      );
+
+      fakeNow = fakeNow.add(const Duration(seconds: 1));
+      container
+          .read(onlineGameControllerProvider('game-1').notifier)
+          .refreshClockDisplay();
+      final state = container.read(onlineGameControllerProvider('game-1'));
+
+      expect(state.clock?.whiteMs, 0);
+      expect(state.clock?.moverTimeExpired, isTrue);
+      expect(state.phase, OnlineGamePhase.active);
+      expect(repository.submitMoveCalls, 0);
+    });
+
     test('disposing cancels the game watch', () async {
       final auth = _auth();
       final repository = _activeRepository();
@@ -497,9 +576,7 @@ void main() {
         onlineGameControllerProvider('game-1'),
         (_, _) {},
       );
-      await _waitUntil(
-        () => repository.gameWatches['game-1']?.isNotEmpty == true,
-      );
+      await _waitUntil(() => repository.gameWatchCount('game-1') > 0);
 
       subscription.close();
       container.dispose();
@@ -511,12 +588,15 @@ void main() {
 
 ProviderContainer _container(
   FakeOnlineGameRepository repository,
-  FakeAuthRepository auth,
-) => ProviderContainer(
+  FakeAuthRepository auth, {
+  DateTime Function()? now,
+}) => ProviderContainer(
   overrides: [
     onlineGameRepositoryProvider.overrideWithValue(repository),
     authRepositoryProvider.overrideWithValue(auth),
-    onlineNowProvider.overrideWithValue(() => DateTime.utc(2026, 11, 25, 12)),
+    onlineNowProvider.overrideWithValue(
+      now ?? () => DateTime.utc(2026, 11, 25, 12),
+    ),
   ],
 );
 
