@@ -1,8 +1,10 @@
 import 'package:core/core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mphatlalatsane/bl_presentation/auth/controllers/auth_controller.dart';
 import 'package:mphatlalatsane/bl_presentation/auth/views/auth_form_helpers.dart';
+import 'package:mphatlalatsane/bl_presentation/common/routing/router.dart';
 import 'package:mphatlalatsane/l10n/l10n.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -112,6 +114,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     expand: true,
                     loading: loading,
                     onPressed: loading ? null : _submit,
+                  ),
+                  TextButton(
+                    onPressed: () => context.push(AppRoutes.authForgotPassword),
+                    child: Text(l10n.authForgotPasswordLink),
+                  ),
+                  TextButton(
+                    onPressed: () => context.push(AppRoutes.authRegister),
+                    child: Text(l10n.authRegisterPrompt),
                   ),
                 ],
               ),

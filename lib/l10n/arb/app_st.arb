@@ -213,5 +213,12 @@
   "authResetPasswordAction": "Ntlafatsa phasewete",
   "authResetNeutralMessage": "Haeba ak'haonte e teng bakeng sa imeile eo, re rometse sehokelo sa ho seta phasewete bocha.",
   "authResetRequestError": "Ha re khone ho romela kopo hona joale. Ka kopo, leka hape hamorao.",
-  "authPasswordUpdated": "Phasewete ea hau e ntlafalitsoe."
+  "authPasswordUpdated": "Phasewete ea hau e ntlafalitsoe.",
+  "authAccountTitle": "Ak'haonte",
+  "authSignOutAction": "Tsoa",
+  "authForgotPasswordLink": "U lebetse phasewete?",
+  "authRegisterPrompt": "Ha u na ak'haonte? Etsa ak'haonte",
+  "authLoginPrompt": "U se u ntse u e-na le ak'haonte? Kena",
+  "authBackToSignIn": "Khutlela ho kena",
+  "authReturnHome": "E-ea leqepheng la lapeng"
 }

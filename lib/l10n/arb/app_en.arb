@@ -213,5 +213,12 @@
   "authResetPasswordAction": "Update password",
   "authResetNeutralMessage": "If an account exists for that email, we sent a reset link.",
   "authResetRequestError": "We couldn't send that request right now. Please try again later.",
-  "authPasswordUpdated": "Your password has been updated."
+  "authPasswordUpdated": "Your password has been updated.",
+  "authAccountTitle": "Account",
+  "authSignOutAction": "Sign out",
+  "authForgotPasswordLink": "Forgot password?",
+  "authRegisterPrompt": "Don't have an account? Create account",
+  "authLoginPrompt": "Already have an account? Sign in",
+  "authBackToSignIn": "Back to sign in",
+  "authReturnHome": "Go to home"
 }

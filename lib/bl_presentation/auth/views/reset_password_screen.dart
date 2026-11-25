@@ -1,8 +1,10 @@
 import 'package:core/core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mphatlalatsane/bl_presentation/auth/controllers/auth_controller.dart';
 import 'package:mphatlalatsane/bl_presentation/auth/views/auth_form_helpers.dart';
+import 'package:mphatlalatsane/bl_presentation/common/routing/router.dart';
 import 'package:mphatlalatsane/l10n/l10n.dart';
 
 class ResetPasswordScreen extends ConsumerStatefulWidget {
@@ -60,13 +62,25 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
           MphCard(
             padding: const EdgeInsets.all(16),
             child: _updated
-                ? Semantics(
-                    liveRegion: true,
-                    child: Text(
-                      l10n.authPasswordUpdated,
-                      style: Theme.of(context).textTheme.titleMedium
-                          ?.copyWith(fontWeight: FontWeight.w800),
-                    ),
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          l10n.authPasswordUpdated,
+                          style: Theme.of(context).textTheme.titleMedium
+                              ?.copyWith(fontWeight: FontWeight.w800),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      BlanketButton(
+                        label: l10n.authReturnHome,
+                        icon: Icons.home_rounded,
+                        expand: true,
+                        onPressed: () => context.go(AppRoutes.home),
+                      ),
+                    ],
                   )
                 : Form(
                     key: _formKey,

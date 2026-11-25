@@ -2,9 +2,11 @@ import 'package:core/core.dart';
 import 'package:data_layer/data_layer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:mphatlalatsane/bl_presentation/auth/controllers/auth_controller.dart';
+import 'package:mphatlalatsane/bl_presentation/common/routing/router.dart';
+import 'package:mphatlalatsane/bl_presentation/profile/controllers/profile_providers.dart';
 import 'package:mphatlalatsane/l10n/l10n.dart';
-
-import '../controllers/profile_providers.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -13,6 +15,8 @@ class ProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(myProfileProvider);
     final games = ref.watch(recentGamesProvider);
+    final user = ref.watch(currentUserProvider);
+    final authState = ref.watch(authControllerProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -26,6 +30,48 @@ class ProfileScreen extends ConsumerWidget {
         padding: const EdgeInsets.all(16),
         children: [
           const BlanketStrip(height: 6),
+          const SizedBox(height: 12),
+          MphCard(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            child: user == null
+                ? ListTile(
+                    leading: const Icon(Icons.login_rounded),
+                    title: Text(context.l10n.authSignInTitle),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => context.push(AppRoutes.authLogin),
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ListTile(
+                        leading: const Icon(Icons.account_circle_outlined),
+                        title: Text(context.l10n.authAccountTitle),
+                        subtitle: user.email == null ? null : Text(user.email!),
+                      ),
+                      BlanketButton(
+                        label: context.l10n.authSignOutAction,
+                        icon: Icons.logout_rounded,
+                        expand: true,
+                        loading: authState.isLoading,
+                        onPressed: authState.isLoading
+                            ? null
+                            : () async {
+                                try {
+                                  await ref
+                                      .read(authControllerProvider.notifier)
+                                      .signOut();
+                                } on AuthFailure catch (error) {
+                                  if (context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(content: Text(error.message)),
+                                    );
+                                  }
+                                }
+                              },
+                      ),
+                    ],
+                  ),
+          ),
           const SizedBox(height: 12),
           profile.when(
             loading: () => const Center(

@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mphatlalatsane/bl_presentation/app.dart';
+import 'package:mphatlalatsane/bl_presentation/auth/controllers/auth_controller.dart';
 import 'package:mphatlalatsane/l10n/gen/app_localizations.dart';
+
+import 'auth/offline_auth_repository.dart';
 
 void main() {
   testWidgets('Sesotho locale keeps MaterialLocalizations available', (
@@ -10,7 +13,10 @@ void main() {
   ) async {
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [localeProvider.overrideWith((ref) => const Locale('st'))],
+        overrides: [
+          localeProvider.overrideWith((ref) => const Locale('st')),
+          authRepositoryProvider.overrideWithValue(OfflineAuthRepository()),
+        ],
         child: const MphApp(),
       ),
     );
@@ -29,7 +35,14 @@ void main() {
   ) async {
     final english = lookupAppLocalizations(const Locale('en'));
     final sesotho = lookupAppLocalizations(const Locale('st'));
-    await tester.pumpWidget(const ProviderScope(child: MphApp()));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(OfflineAuthRepository()),
+        ],
+        child: const MphApp(),
+      ),
+    );
     await tester.pumpAndSettle();
 
     await tester.scrollUntilVisible(

@@ -17,5 +17,9 @@ abstract class PlayerProfile with _$PlayerProfile {
     required int draws,
     required DateTime memberSince,
     @Default(<String>[]) List<String> badges,
+    String? countryCode,
+    String? avatarUrl,
+    @Default(false) bool onboarded,
+    @Default(true) bool hasPlayerStats,
   }) = _PlayerProfile;
 }
