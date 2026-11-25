@@ -192,5 +192,18 @@
   "home": "Lehae",
   "rematch": "Bapala hape",
   "cancel": "Hlakola",
-  "yes": "Ee"
+  "yes": "Ee",
+  "authSignInTitle": "Kena",
+  "authRegisterTitle": "Etsa ak'haonte",
+  "authEmail": "Aterese ea imeile",
+  "authPassword": "Phasewete",
+  "authConfirmPassword": "Netefatsa phasewete",
+  "authSignInAction": "Kena",
+  "authRegisterAction": "Etsa ak'haonte",
+  "authInvalidEmail": "Kenya aterese ea imeile e nepahetseng.",
+  "authPasswordTooShort": "Phasewete e tlameha ho ba le litlhaku tse 8 kapa ho feta.",
+  "authPasswordMismatch": "Liphasewete ha li tšoane.",
+  "authCheckInboxTitle": "Sheba lebokose la hao la imeile",
+  "authCheckInboxMessage": "Re rometse sehokelo sa netefatso. Ka kopo, sheba lebokose la hao la imeile hore u tsoele pele.",
+  "authGenericError": "Ho bile le bothata. Ka kopo, leka hape."
 }

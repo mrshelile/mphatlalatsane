@@ -192,5 +192,18 @@
   "home": "Home",
   "rematch": "Rematch",
   "cancel": "Cancel",
-  "yes": "Yes"
+  "yes": "Yes",
+  "authSignInTitle": "Sign in",
+  "authRegisterTitle": "Create account",
+  "authEmail": "Email address",
+  "authPassword": "Password",
+  "authConfirmPassword": "Confirm password",
+  "authSignInAction": "Sign in",
+  "authRegisterAction": "Create account",
+  "authInvalidEmail": "Enter a valid email address.",
+  "authPasswordTooShort": "Password must be at least 8 characters.",
+  "authPasswordMismatch": "Passwords do not match.",
+  "authCheckInboxTitle": "Check your inbox",
+  "authCheckInboxMessage": "We sent a confirmation link. Check your inbox to continue.",
+  "authGenericError": "Something went wrong. Please try again."
 }

@@ -1,21 +1,20 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
-import '../../chess/views/chess_screen.dart';
-import '../../play/views/home_screen.dart';
-import '../../profile/views/profile_screen.dart';
-import '../../wallet/views/wallet_screen.dart';
-import '../../history/views/history_screen.dart';
-import '../../settings/views/settings_screen.dart';
+import 'package:mphatlalatsane/bl_presentation/chess/views/chess_screen.dart';
+import 'package:mphatlalatsane/bl_presentation/history/views/history_screen.dart';
+import 'package:mphatlalatsane/bl_presentation/play/views/home_screen.dart';
+import 'package:mphatlalatsane/bl_presentation/profile/views/profile_screen.dart';
+import 'package:mphatlalatsane/bl_presentation/settings/views/settings_screen.dart';
+import 'package:mphatlalatsane/bl_presentation/wallet/views/wallet_screen.dart';
 
 abstract final class AppRoutes {
   static const home = '/home';
   static const play = '/play';
-  static const history = '/history';
   static const wallet = '/wallet';
   static const profile = '/profile';
   static const settings = '/settings';
   static const chess = '/chess';
+  static const history = '/history';
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
