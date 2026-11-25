@@ -50,9 +50,9 @@ void main() {
 
 Future<void> _pumpBoard(
   WidgetTester tester, {
-  bool flipBoard = false,
-  bool inputEnabled = true,
   required ValueChanged<int> onTap,
+  bool? flipBoard,
+  bool? inputEnabled,
 }) async {
   final position = Position.initial();
   final state = ChessState(
@@ -65,24 +65,28 @@ Future<void> _pumpBoard(
     selected: null,
     legalMoves: const [],
   );
+  final board = flipBoard != null
+      ? ChessBoardView(
+          state: state,
+          rotateBlackPieces: false,
+          onTap: onTap,
+          flipBoard: flipBoard,
+        )
+      : inputEnabled != null
+      ? ChessBoardView(
+          state: state,
+          rotateBlackPieces: false,
+          onTap: onTap,
+          inputEnabled: inputEnabled,
+        )
+      : ChessBoardView(state: state, rotateBlackPieces: false, onTap: onTap);
+
   await tester.pumpWidget(
     ProviderScope(
       child: MaterialApp(
         theme: MphTheme.light(),
         home: Scaffold(
-          body: Center(
-            child: SizedBox(
-              width: 320,
-              height: 320,
-              child: ChessBoardView(
-                state: state,
-                rotateBlackPieces: false,
-                onTap: onTap,
-                flipBoard: flipBoard,
-                inputEnabled: inputEnabled,
-              ),
-            ),
-          ),
+          body: Center(child: SizedBox(width: 320, height: 320, child: board)),
         ),
       ),
     ),

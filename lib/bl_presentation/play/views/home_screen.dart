@@ -342,6 +342,8 @@ class HomeScreen extends ConsumerWidget {
 }
 
 class _OnlineEntryTile extends StatelessWidget {
+  // Unnamed Dart widget constructors must use their class names.
+  // ignore: unnecessary_type_name_in_constructor
   const _OnlineEntryTile({
     required this.icon,
     required this.title,

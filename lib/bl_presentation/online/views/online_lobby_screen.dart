@@ -1,3 +1,8 @@
+// Unnamed Dart widget constructors must use their class names.
+// ignore_for_file: unnecessary_type_name_in_constructor
+
+import 'dart:async';
+
 import 'package:core/core.dart';
 import 'package:data_layer/data_layer.dart';
 import 'package:flutter/material.dart';
@@ -142,7 +147,9 @@ class _OnlineLobbyScreenState extends ConsumerState<OnlineLobbyScreen> {
             icon: Icons.add_rounded,
             expand: true,
             loading: state.isActionLoading,
-            onPressed: state.isActionLoading ? null : _createGame,
+            onPressed: state.isActionLoading
+                ? null
+                : () => unawaited(_createGame()),
           ),
         ],
       ),
@@ -158,7 +165,7 @@ class _OnlineLobbyScreenState extends ConsumerState<OnlineLobbyScreen> {
           incrementSeconds: _timeControl.incrementSeconds,
         );
     if (id != null && mounted) {
-      context.push(AppRoutes.onlineGamePath(id));
+      await context.push(AppRoutes.onlineGamePath(id));
     }
   }
 
@@ -229,9 +236,13 @@ class _OnlineLobbyScreenState extends ConsumerState<OnlineLobbyScreen> {
             OutlinedButton(
               onPressed: state.isActionLoading
                   ? null
-                  : () => isWaitingList
-                        ? _cancelGame(game.id)
-                        : _joinGame(game.id),
+                  : () {
+                      if (isWaitingList) {
+                        unawaited(_cancelGame(game.id));
+                      } else {
+                        unawaited(_joinGame(game.id));
+                      }
+                    },
               child: Text(
                 isWaitingList ? l10n.onlineCancelGame : l10n.onlineJoin,
               ),
@@ -247,7 +258,7 @@ class _OnlineLobbyScreenState extends ConsumerState<OnlineLobbyScreen> {
         .read(onlineLobbyControllerProvider.notifier)
         .joinGame(gameId);
     if (joined && mounted) {
-      context.push(AppRoutes.onlineGamePath(gameId));
+      await context.push(AppRoutes.onlineGamePath(gameId));
     }
   }
 
