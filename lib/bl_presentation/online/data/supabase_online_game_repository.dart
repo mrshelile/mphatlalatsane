@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:data_layer/data_layer.dart';
+import 'package:flutter/foundation.dart';
 import 'package:mphatlalatsane/bl_presentation/online/data/online_game_reconciliation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -140,21 +141,24 @@ class SupabaseOnlineGameRepository implements OnlineGameRepository {
   Duration get serverTimeOffset => _serverTimeOffset;
 
   @override
-  Future<List<OnlineGame>> getWaitingGames() => _guard(() async {
-    final rows = await _client
-        .from('games')
-        .select(_gameSelectColumns)
-        .eq('status', 'waiting')
-        .order('created_at', ascending: false);
-    return (rows as List)
-        .map((row) => onlineGameFromRow(Map<String, dynamic>.from(row as Map)))
-        .toList();
-  });
+  Future<List<OnlineGame>> getWaitingGames() =>
+      _guard('get waiting games', () async {
+        final rows = await _client
+            .from('games')
+            .select(_gameSelectColumns)
+            .eq('status', 'waiting')
+            .order('created_at', ascending: false);
+        return (rows as List)
+            .map(
+              (row) => onlineGameFromRow(Map<String, dynamic>.from(row as Map)),
+            )
+            .toList();
+      });
 
   @override
   Future<Map<String, OnlinePlayerSummary>> getPlayersByIds(
     Iterable<String> userIds,
-  ) => _guard(() async {
+  ) => _guard('get player summaries', () async {
     final ids = userIds.toSet().toList();
     if (ids.isEmpty) return <String, OnlinePlayerSummary>{};
 
@@ -171,7 +175,7 @@ class SupabaseOnlineGameRepository implements OnlineGameRepository {
   });
 
   @override
-  Future<OnlineGame> getGame(String gameId) => _guard(() async {
+  Future<OnlineGame> getGame(String gameId) => _guard('get game', () async {
     final row = await _client
         .from('games')
         .select(_gameSelectColumns)
@@ -184,18 +188,20 @@ class SupabaseOnlineGameRepository implements OnlineGameRepository {
   });
 
   @override
-  Future<List<OnlineGameMove>> getMoves(String gameId) => _guard(() async {
-    final rows = await _client
-        .from('moves')
-        .select(_moveSelectColumns)
-        .eq('game_id', gameId)
-        .order('ply');
-    return (rows as List)
-        .map(
-          (row) => onlineGameMoveFromRow(Map<String, dynamic>.from(row as Map)),
-        )
-        .toList();
-  });
+  Future<List<OnlineGameMove>> getMoves(String gameId) =>
+      _guard('get game moves', () async {
+        final rows = await _client
+            .from('moves')
+            .select(_moveSelectColumns)
+            .eq('game_id', gameId)
+            .order('ply');
+        return (rows as List)
+            .map(
+              (row) =>
+                  onlineGameMoveFromRow(Map<String, dynamic>.from(row as Map)),
+            )
+            .toList();
+      });
 
   @override
   OnlineGameWatch watchLobby() => _watchChanges(
@@ -241,7 +247,7 @@ class SupabaseOnlineGameRepository implements OnlineGameRepository {
     required OnlineGameColor color,
     required int baseSeconds,
     required int incrementSeconds,
-  }) => _guard(() async {
+  }) => _guard('create_game RPC', () async {
     return await _client.rpc<String>(
       'create_game',
       params: {
@@ -253,17 +259,17 @@ class SupabaseOnlineGameRepository implements OnlineGameRepository {
   });
 
   @override
-  Future<void> joinGame(String gameId) => _guard(() async {
+  Future<void> joinGame(String gameId) => _guard('join_game RPC', () async {
     await _client.rpc<void>('join_game', params: {'p_game_id': gameId});
   });
 
   @override
-  Future<void> cancelGame(String gameId) => _guard(() async {
+  Future<void> cancelGame(String gameId) => _guard('cancel_game RPC', () async {
     await _client.rpc<void>('cancel_game', params: {'p_game_id': gameId});
   });
 
   @override
-  Future<DateTime> getServerTime() => _guard(() async {
+  Future<DateTime> getServerTime() => _guard('server_time RPC', () async {
     final requestStartedAt = DateTime.now().toUtc();
     final value = await _client.rpc<String>('server_time');
     final responseReceivedAt = DateTime.now().toUtc();
@@ -297,7 +303,7 @@ class SupabaseOnlineGameRepository implements OnlineGameRepository {
       _invokeAction({'action': 'claim_timeout', 'gameId': gameId});
 
   Future<OnlineGameActionResult> _invokeAction(Map<String, Object?> body) =>
-      _guard(() async {
+      _guard('${body['action']} Edge Function', () async {
         final response = await _client.functions.invoke(
           gameActionFunctionSlug,
           body: body,
@@ -388,19 +394,100 @@ class SupabaseOnlineGameRepository implements OnlineGameRepository {
     );
   }
 
-  Future<T> _guard<T>(Future<T> Function() action) async {
+  Future<T> _guard<T>(String operation, Future<T> Function() action) async {
     try {
       return await action();
-    } on OnlineGameRepositoryFailure {
+    } on OnlineGameRepositoryFailure catch (error, stackTrace) {
+      _logOnlineRepositoryError(operation, error, stackTrace);
       rethrow;
-    } on FunctionsFetchException catch (error) {
+    } on FunctionsFetchException catch (error, stackTrace) {
+      _logOnlineRepositoryError(operation, error, stackTrace);
       throw onlineGameFailureForFunctionException(error);
-    } on FunctionException catch (error) {
+    } on FunctionException catch (error, stackTrace) {
+      _logOnlineRepositoryError(operation, error, stackTrace);
       throw onlineGameFailureForFunctionException(error);
-    } on PostgrestException {
+    } on PostgrestException catch (error, stackTrace) {
+      _logOnlineRepositoryError(operation, error, stackTrace);
       throw const OnlineGameRepositoryFailure(message: _genericMessage);
+    } on Object catch (error, stackTrace) {
+      _logOnlineRepositoryError(operation, error, stackTrace);
+      rethrow;
     }
   }
+}
+
+void _logOnlineRepositoryError(
+  String operation,
+  Object error,
+  StackTrace stackTrace,
+) {
+  if (!kDebugMode) return;
+
+  final details = switch (error) {
+    PostgrestException() => [
+      'code=${_safeDiagnosticText(error.code)}',
+      'message=${_safeDiagnosticText(error.message)}',
+      'details=${_safeDiagnosticText(error.details)}',
+      'hint=${_safeDiagnosticText(error.hint)}',
+    ].join(', '),
+    FunctionException() =>
+      'status=${error.status}, response=${_safeFunctionDetails(error.details)}',
+    OnlineGameRepositoryFailure() =>
+      'message=${_safeDiagnosticText(error.message)}',
+    _ => 'type=${error.runtimeType}: ${_safeDiagnosticText(error)}',
+  };
+  debugPrint('[OnlineGameRepository] $operation failed: $details');
+  debugPrintStack(
+    stackTrace: stackTrace,
+    label: '[OnlineGameRepository] $operation stack',
+  );
+}
+
+String _safeFunctionDetails(Object? details) {
+  if (details is! Map) return 'structured response unavailable';
+  const knownErrors = {
+    'illegal_move',
+    'rejected',
+    'not_found',
+    'bad_request',
+    'server_error',
+  };
+  const knownReasons = {
+    'not your turn',
+    'stale move',
+    'game is not active',
+    'game not active',
+    'clock has not expired',
+    'clock not expired',
+  };
+  final error = details['error'];
+  final reason = details['reason'];
+  final safeError = error is String && knownErrors.contains(error)
+      ? error
+      : 'unknown';
+  final safeReason = reason is String && knownReasons.contains(reason)
+      ? reason
+      : 'unknown';
+  return 'error=$safeError, reason=$safeReason';
+}
+
+String _safeDiagnosticText(Object? value) {
+  final text = value?.toString() ?? 'none';
+  final credentialPattern = RegExp(
+    'sb_(?:publishable|secret)_[A-Za-z0-9_-]+|'
+    r'eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+',
+  );
+  final labeledSecretPattern = RegExp(
+    '(anon[_-]?key|publishable[_-]?key|api[_-]?key|access[_-]?token|'
+    r'refresh[_-]?token|password)\s*[:=]\s*[^,\s;]+',
+    caseSensitive: false,
+  );
+  return text
+      .replaceAll(credentialPattern, '[REDACTED]')
+      .replaceAllMapped(
+        labeledSecretPattern,
+        (match) => '${match[1]}=[REDACTED]',
+      );
 }
 
 OnlineGameStatus _gameStatus(Object? value) => switch (value) {

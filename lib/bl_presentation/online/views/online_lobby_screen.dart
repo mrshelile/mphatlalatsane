@@ -222,7 +222,7 @@ class _OnlineLobbyScreenState extends ConsumerState<OnlineLobbyScreen> {
                   ),
                   if (country != null && country.isNotEmpty)
                     Text(
-                      country,
+                      '${l10n.onlineCountry}: $country',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),

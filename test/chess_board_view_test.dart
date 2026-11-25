@@ -62,8 +62,6 @@ Future<void> _pumpBoard(
     timeControlSeconds: 0,
     whiteSeconds: 0,
     blackSeconds: 0,
-    selected: null,
-    legalMoves: const [],
   );
   final board = flipBoard != null
       ? ChessBoardView(
