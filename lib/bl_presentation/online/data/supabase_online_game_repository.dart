@@ -1,0 +1,471 @@
+import 'dart:async';
+
+import 'package:data_layer/data_layer.dart';
+import 'package:mphatlalatsane/bl_presentation/online/data/online_game_reconciliation.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+const gameActionFunctionSlug = 'game-action';
+
+const _gameSelectColumns =
+    'id, game_type, status, white_id, black_id, base_seconds, '
+    'increment_seconds, fen, turn, ply, white_ms, black_ms, last_move_at, '
+    'result, termination, created_at, started_at, finished_at';
+const _moveSelectColumns =
+    'game_id, ply, uci, san, fen_after, white_ms, black_ms';
+const _playerSelectColumns = 'id, username, display_name, avatar_url, country';
+
+const _notFoundMessage = 'This game could not be found.';
+const _connectionMessage =
+    'Connection problem. Check your internet connection and try again.';
+const _genericMessage = 'The game could not be loaded. Please try again.';
+const _actionRejectedMessage =
+    'Your action was rejected. Refresh the game and try again.';
+
+OnlineGameConnectionStatus onlineGameConnectionStatusFor(
+  RealtimeSubscribeStatus status,
+) => switch (status) {
+  RealtimeSubscribeStatus.subscribed => OnlineGameConnectionStatus.subscribed,
+  RealtimeSubscribeStatus.channelError =>
+    OnlineGameConnectionStatus.channelError,
+  RealtimeSubscribeStatus.closed => OnlineGameConnectionStatus.closed,
+  RealtimeSubscribeStatus.timedOut => OnlineGameConnectionStatus.timedOut,
+};
+
+OnlineGame onlineGameFromRow(Map<String, dynamic> row) => OnlineGame(
+  id: _requiredString(row, 'id'),
+  gameType: _requiredString(row, 'game_type'),
+  status: _gameStatus(row['status']),
+  whiteId: _optionalString(row, 'white_id'),
+  blackId: _optionalString(row, 'black_id'),
+  baseSeconds: _requiredInt(row, 'base_seconds'),
+  incrementSeconds: _requiredInt(row, 'increment_seconds'),
+  fen: _requiredString(row, 'fen'),
+  turn: _gameTurn(row['turn']),
+  ply: _requiredInt(row, 'ply'),
+  whiteMs: _optionalInt(row, 'white_ms'),
+  blackMs: _optionalInt(row, 'black_ms'),
+  lastMoveAt: _optionalDateTime(row, 'last_move_at'),
+  result: _gameResult(row['result']),
+  termination: _optionalString(row, 'termination'),
+  createdAt: _requiredDateTime(row, 'created_at'),
+  startedAt: _optionalDateTime(row, 'started_at'),
+  finishedAt: _optionalDateTime(row, 'finished_at'),
+);
+
+OnlineGameMove onlineGameMoveFromRow(Map<String, dynamic> row) =>
+    OnlineGameMove(
+      gameId: _requiredString(row, 'game_id'),
+      ply: _requiredInt(row, 'ply'),
+      uci: _requiredString(row, 'uci'),
+      san: _requiredString(row, 'san'),
+      fenAfter: _requiredString(row, 'fen_after'),
+      whiteMs: _requiredInt(row, 'white_ms'),
+      blackMs: _requiredInt(row, 'black_ms'),
+    );
+
+OnlinePlayerSummary onlinePlayerSummaryFromRow(Map<String, dynamic> row) {
+  final username = _requiredString(row, 'username');
+  return OnlinePlayerSummary(
+    id: _requiredString(row, 'id'),
+    username: username,
+    displayName: _optionalString(row, 'display_name') ?? username,
+    avatarUrl: _optionalString(row, 'avatar_url'),
+    country: _optionalString(row, 'country'),
+  );
+}
+
+OnlineGameActionResult onlineGameActionResultFromJson(
+  Map<String, dynamic> json,
+) => OnlineGameActionResult(
+  accepted: _optionalBool(json, 'accepted'),
+  ply: _optionalInt(json, 'ply'),
+  status: _gameStatus(json['status']),
+  result: _gameResult(json['result']),
+  termination: _optionalString(json, 'termination'),
+  whiteMs: _optionalInt(json, 'white_ms'),
+  blackMs: _optionalInt(json, 'black_ms'),
+);
+
+OnlineGameRepositoryFailure onlineGameFailureForFunctionException(
+  FunctionException exception,
+) {
+  if (exception is FunctionsFetchException) {
+    return const OnlineGameRepositoryFailure(message: _connectionMessage);
+  }
+
+  final details = exception.details;
+  final error = details is Map ? details['error'] : null;
+  final reason = details is Map ? details['reason'] : null;
+  if (error is! String) {
+    return const OnlineGameRepositoryFailure(message: _genericMessage);
+  }
+
+  final message = switch (error) {
+    'illegal_move' => 'That move is not legal.',
+    'rejected' => _rejectionMessage(reason),
+    'not_found' => _notFoundMessage,
+    'bad_request' => 'The game action could not be completed.',
+    'server_error' => 'The server could not complete the action. Try again.',
+    _ => _genericMessage,
+  };
+  return OnlineGameRepositoryFailure(message: message);
+}
+
+String _rejectionMessage(Object? reason) {
+  final normalized = reason is String
+      ? reason.toLowerCase().replaceAll('_', ' ').replaceAll('-', ' ').trim()
+      : '';
+  return switch (normalized) {
+    'not your turn' => 'It is not your turn.',
+    'stale move' => 'The game changed. Refresh and try again.',
+    'game is not active' ||
+    'game not active' => 'This game is no longer active.',
+    'clock has not expired' ||
+    'clock not expired' => 'The clock has not expired.',
+    _ => _actionRejectedMessage,
+  };
+}
+
+class SupabaseOnlineGameRepository implements OnlineGameRepository {
+  // Keep the named constructor for optional client injection.
+  // ignore: unnecessary_type_name_in_constructor
+  SupabaseOnlineGameRepository({SupabaseClient? client})
+    : _client = client ?? Supabase.instance.client;
+
+  final SupabaseClient _client;
+  int _channelSequence = 0;
+  Duration _serverTimeOffset = Duration.zero;
+
+  @override
+  Duration get serverTimeOffset => _serverTimeOffset;
+
+  @override
+  Future<List<OnlineGame>> getWaitingGames() => _guard(() async {
+    final rows = await _client
+        .from('games')
+        .select(_gameSelectColumns)
+        .eq('status', 'waiting')
+        .order('created_at', ascending: false);
+    return (rows as List)
+        .map((row) => onlineGameFromRow(Map<String, dynamic>.from(row as Map)))
+        .toList();
+  });
+
+  @override
+  Future<Map<String, OnlinePlayerSummary>> getPlayersByIds(
+    Iterable<String> userIds,
+  ) => _guard(() async {
+    final ids = userIds.toSet().toList();
+    if (ids.isEmpty) return <String, OnlinePlayerSummary>{};
+
+    final rows = await _client
+        .from('profiles')
+        .select(_playerSelectColumns)
+        .inFilter('id', ids);
+    return {
+      for (final row in rows)
+        (row['id'] as String): onlinePlayerSummaryFromRow(
+          Map<String, dynamic>.from(row as Map),
+        ),
+    };
+  });
+
+  @override
+  Future<OnlineGame> getGame(String gameId) => _guard(() async {
+    final row = await _client
+        .from('games')
+        .select(_gameSelectColumns)
+        .eq('id', gameId)
+        .maybeSingle();
+    if (row == null) {
+      throw const OnlineGameRepositoryFailure(message: _notFoundMessage);
+    }
+    return onlineGameFromRow(row);
+  });
+
+  @override
+  Future<List<OnlineGameMove>> getMoves(String gameId) => _guard(() async {
+    final rows = await _client
+        .from('moves')
+        .select(_moveSelectColumns)
+        .eq('game_id', gameId)
+        .order('ply');
+    return (rows as List)
+        .map(
+          (row) => onlineGameMoveFromRow(Map<String, dynamic>.from(row as Map)),
+        )
+        .toList();
+  });
+
+  @override
+  OnlineGameWatch watchLobby() => _watchChanges(
+    'online-lobby',
+    (channel, emit) => channel.onPostgresChanges(
+      event: PostgresChangeEvent.all,
+      schema: 'public',
+      table: 'games',
+      callback: (_) => emit(),
+    ),
+  );
+
+  @override
+  OnlineGameWatch watchGame(String gameId) => _watchChanges(
+    'online-game-$gameId',
+    (channel, emit) => channel
+        .onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'games',
+          filter: PostgresChangeFilter(
+            type: PostgresChangeFilterType.eq,
+            column: 'id',
+            value: gameId,
+          ),
+          callback: (_) => emit(),
+        )
+        .onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'moves',
+          filter: PostgresChangeFilter(
+            type: PostgresChangeFilterType.eq,
+            column: 'game_id',
+            value: gameId,
+          ),
+          callback: (_) => emit(),
+        ),
+  );
+
+  @override
+  Future<String> createGame({
+    required OnlineGameColor color,
+    required int baseSeconds,
+    required int incrementSeconds,
+  }) => _guard(() async {
+    return await _client.rpc<String>(
+      'create_game',
+      params: {
+        'p_color': color.name,
+        'p_base_seconds': baseSeconds,
+        'p_increment_seconds': incrementSeconds,
+      },
+    );
+  });
+
+  @override
+  Future<void> joinGame(String gameId) => _guard(() async {
+    await _client.rpc<void>('join_game', params: {'p_game_id': gameId});
+  });
+
+  @override
+  Future<void> cancelGame(String gameId) => _guard(() async {
+    await _client.rpc<void>('cancel_game', params: {'p_game_id': gameId});
+  });
+
+  @override
+  Future<DateTime> getServerTime() => _guard(() async {
+    final requestStartedAt = DateTime.now().toUtc();
+    final value = await _client.rpc<String>('server_time');
+    final responseReceivedAt = DateTime.now().toUtc();
+    final serverTime = DateTime.parse(value).toUtc();
+    _serverTimeOffset = serverTimeOffsetForRoundTrip(
+      requestStartedAt: requestStartedAt,
+      responseReceivedAt: responseReceivedAt,
+      serverTime: serverTime,
+    );
+    return serverTime;
+  });
+
+  @override
+  Future<OnlineGameActionResult> submitMove({
+    required String gameId,
+    required String uci,
+    required int expectedPly,
+  }) => _invokeAction({
+    'action': 'move',
+    'gameId': gameId,
+    'uci': uci,
+    'expectedPly': expectedPly,
+  });
+
+  @override
+  Future<OnlineGameActionResult> resign(String gameId) =>
+      _invokeAction({'action': 'resign', 'gameId': gameId});
+
+  @override
+  Future<OnlineGameActionResult> claimTimeout(String gameId) =>
+      _invokeAction({'action': 'claim_timeout', 'gameId': gameId});
+
+  Future<OnlineGameActionResult> _invokeAction(Map<String, Object?> body) =>
+      _guard(() async {
+        final response = await _client.functions.invoke(
+          gameActionFunctionSlug,
+          body: body,
+        );
+        final data = response.data;
+        if (data is! Map) {
+          throw const OnlineGameRepositoryFailure(message: _genericMessage);
+        }
+        return onlineGameActionResultFromJson(Map<String, dynamic>.from(data));
+      });
+
+  OnlineGameWatch _watchChanges(
+    String channelPrefix,
+    RealtimeChannel Function(RealtimeChannel, void Function()) bind,
+  ) {
+    RealtimeChannel? channel;
+    var changesListened = false;
+    var statusListened = false;
+    var disposed = false;
+
+    late final StreamController<void> changes;
+    late final StreamController<OnlineGameConnectionStatus> statuses;
+
+    Future<void> removeChannel(RealtimeChannel target) async {
+      if (!identical(channel, target)) return;
+      channel = null;
+      await _client.removeChannel(target);
+    }
+
+    void start() {
+      if (disposed || channel != null) return;
+      final nextChannel = _client.channel(
+        '$channelPrefix-${_channelSequence++}',
+      );
+      channel = nextChannel;
+      bind(nextChannel, () {
+        if (!changes.isClosed) changes.add(null);
+      });
+      nextChannel.subscribe((status, _) {
+        if (disposed || !identical(channel, nextChannel)) return;
+        final connectionStatus = onlineGameConnectionStatusFor(status);
+        if (!statuses.isClosed) statuses.add(connectionStatus);
+        if (connectionStatus != OnlineGameConnectionStatus.subscribed) {
+          unawaited(removeChannel(nextChannel));
+        }
+      });
+    }
+
+    Future<void> removeWhenUnused() async {
+      if (changesListened || statusListened) return;
+      final current = channel;
+      if (current != null) await removeChannel(current);
+    }
+
+    changes = StreamController<void>.broadcast(
+      onListen: () {
+        changesListened = true;
+        start();
+      },
+      onCancel: () {
+        changesListened = false;
+        unawaited(removeWhenUnused());
+      },
+    );
+    statuses = StreamController<OnlineGameConnectionStatus>.broadcast(
+      onListen: () {
+        statusListened = true;
+        start();
+      },
+      onCancel: () {
+        statusListened = false;
+        unawaited(removeWhenUnused());
+      },
+    );
+
+    return OnlineGameWatch(
+      changes: changes.stream,
+      connectionStatus: statuses.stream,
+      onCancel: () async {
+        if (disposed) return;
+        disposed = true;
+        final current = channel;
+        channel = null;
+        if (current != null) await _client.removeChannel(current);
+        await changes.close();
+        await statuses.close();
+      },
+    );
+  }
+
+  Future<T> _guard<T>(Future<T> Function() action) async {
+    try {
+      return await action();
+    } on OnlineGameRepositoryFailure {
+      rethrow;
+    } on FunctionsFetchException catch (error) {
+      throw onlineGameFailureForFunctionException(error);
+    } on FunctionException catch (error) {
+      throw onlineGameFailureForFunctionException(error);
+    } on PostgrestException {
+      throw const OnlineGameRepositoryFailure(message: _genericMessage);
+    }
+  }
+}
+
+OnlineGameStatus _gameStatus(Object? value) => switch (value) {
+  'waiting' => OnlineGameStatus.waiting,
+  'active' => OnlineGameStatus.active,
+  'finished' => OnlineGameStatus.finished,
+  'aborted' => OnlineGameStatus.aborted,
+  _ => throw const OnlineGameRepositoryFailure(message: _genericMessage),
+};
+
+OnlineGameTurn _gameTurn(Object? value) => switch (value) {
+  'w' => OnlineGameTurn.white,
+  'b' => OnlineGameTurn.black,
+  _ => throw const OnlineGameRepositoryFailure(message: _genericMessage),
+};
+
+OnlineGameResult? _gameResult(Object? value) => switch (value) {
+  null => null,
+  'white' => OnlineGameResult.white,
+  'black' => OnlineGameResult.black,
+  'draw' => OnlineGameResult.draw,
+  _ => throw const OnlineGameRepositoryFailure(message: _genericMessage),
+};
+
+String _requiredString(Map<String, dynamic> row, String key) {
+  final value = row[key];
+  if (value is String) return value;
+  throw const OnlineGameRepositoryFailure(message: _genericMessage);
+}
+
+String? _optionalString(Map<String, dynamic> row, String key) {
+  final value = row[key];
+  if (value == null || value is String) return value as String?;
+  throw const OnlineGameRepositoryFailure(message: _genericMessage);
+}
+
+int _requiredInt(Map<String, dynamic> row, String key) {
+  final value = row[key];
+  if (value is int) return value;
+  throw const OnlineGameRepositoryFailure(message: _genericMessage);
+}
+
+int? _optionalInt(Map<String, dynamic> row, String key) {
+  final value = row[key];
+  if (value == null || value is int) return value as int?;
+  throw const OnlineGameRepositoryFailure(message: _genericMessage);
+}
+
+bool? _optionalBool(Map<String, dynamic> row, String key) {
+  final value = row[key];
+  if (value == null || value is bool) return value as bool?;
+  throw const OnlineGameRepositoryFailure(message: _genericMessage);
+}
+
+DateTime _requiredDateTime(Map<String, dynamic> row, String key) {
+  final value = _requiredString(row, key);
+  final parsed = DateTime.tryParse(value);
+  if (parsed != null) return parsed.toUtc();
+  throw const OnlineGameRepositoryFailure(message: _genericMessage);
+}
+
+DateTime? _optionalDateTime(Map<String, dynamic> row, String key) {
+  final value = _optionalString(row, key);
+  if (value == null) return null;
+  final parsed = DateTime.tryParse(value);
+  if (parsed != null) return parsed.toUtc();
+  throw const OnlineGameRepositoryFailure(message: _genericMessage);
+}

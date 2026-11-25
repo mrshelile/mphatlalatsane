@@ -11,6 +11,12 @@ void main() {
     test('only redirects signed-out account and online routes', () {
       expect(authRedirect(null, false, '/online/match'), '/auth/login');
       expect(authRedirect(null, false, '/account/settings'), '/auth/login');
+      expect(authRedirect(null, false, AppRoutes.profileEdit), '/auth/login');
+      expect(
+        authRedirect(null, false, '${AppRoutes.profileEdit}/extra'),
+        '/auth/login',
+      );
+      expect(authRedirect(signedInUser, false, AppRoutes.profileEdit), isNull);
       for (final location in [
         '/home',
         '/play',
@@ -27,6 +33,32 @@ void main() {
     test('redirects signed-in users away from auth routes', () {
       expect(authRedirect(signedInUser, false, '/auth/login'), '/home');
       expect(authRedirect(signedInUser, false, '/auth/register'), '/home');
+    });
+
+    testWidgets('signed-out profile edit route redirects to sign in', (
+      tester,
+    ) async {
+      final router = GoRouter(
+        initialLocation: AppRoutes.profileEdit,
+        redirect: (_, state) => authRedirect(null, false, state.uri.toString()),
+        routes: [
+          GoRoute(
+            path: AppRoutes.profileEdit,
+            builder: (_, _) => const Scaffold(body: Text('Profile edit')),
+          ),
+          GoRoute(
+            path: AppRoutes.authLogin,
+            builder: (_, _) => const Scaffold(body: Text('Sign in screen')),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Sign in screen'), findsOneWidget);
+      expect(find.text('Profile edit'), findsNothing);
     });
 
     test('password recovery forces the reset route', () {

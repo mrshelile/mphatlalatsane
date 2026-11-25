@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mphatlalatsane/bl_presentation/auth/controllers/auth_controller.dart';
 import 'package:mphatlalatsane/bl_presentation/common/routing/router.dart';
 import 'package:mphatlalatsane/bl_presentation/profile/controllers/profile_providers.dart';
+import 'package:mphatlalatsane/bl_presentation/profile/views/profile_country_options.dart';
 import 'package:mphatlalatsane/l10n/l10n.dart';
 
 class ProfileScreen extends ConsumerWidget {
@@ -46,7 +47,11 @@ class ProfileScreen extends ConsumerWidget {
                       ListTile(
                         leading: const Icon(Icons.account_circle_outlined),
                         title: Text(context.l10n.authAccountTitle),
-                        subtitle: user.email == null ? null : Text(user.email!),
+                      ),
+                      TextButton.icon(
+                        onPressed: () => context.push(AppRoutes.profileEdit),
+                        icon: const Icon(Icons.edit_outlined),
+                        label: Text(context.l10n.profileEditAction),
                       ),
                       BlanketButton(
                         label: context.l10n.authSignOutAction,
@@ -80,9 +85,58 @@ class ProfileScreen extends ConsumerWidget {
                 child: CircularProgressIndicator(),
               ),
             ),
-            error: (error, _) =>
-                Text(context.l10n.couldNotLoadProfile('$error')),
-            data: _ProfileHeader.new,
+            error: (_, _) => MphCard(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                children: [
+                  Text(
+                    context.l10n.profileLoadFailed,
+                    textAlign: TextAlign.center,
+                  ),
+                  TextButton.icon(
+                    onPressed: () {
+                      final userId = ref.read(currentUserProvider)?.id;
+                      if (userId != null) {
+                        ref.invalidate(profileForUserProvider(userId));
+                      }
+                      ref.invalidate(myProfileProvider);
+                    },
+                    icon: const Icon(Icons.refresh_rounded),
+                    label: Text(context.l10n.profileRetryAction),
+                  ),
+                ],
+              ),
+            ),
+            data: (profile) => Column(
+              children: [
+                if (user != null && !profile.onboarded) ...[
+                  MphCard(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          context.l10n.profileChooseUsernameTitle,
+                          style: Theme.of(context).textTheme.titleMedium
+                              ?.copyWith(fontWeight: FontWeight.w800),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(context.l10n.profileChooseUsernameMessage),
+                        const SizedBox(height: 12),
+                        BlanketButton(
+                          label: context.l10n.profileEditAction,
+                          icon: Icons.edit_outlined,
+                          expand: true,
+                          onPressed: () => context.push(AppRoutes.profileEdit),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                _ProfileHeader(profile),
+              ],
+            ),
           ),
           const SizedBox(height: 12),
           Row(
@@ -125,6 +179,8 @@ class _ProfileHeader extends StatelessWidget {
     final palette = Theme.of(context).extension<MphPalette>()!;
     final scheme = Theme.of(context).colorScheme;
     final l10n = context.l10n;
+    final countryName =
+        countryNameForCode(profile.countryCode) ?? profile.country;
     return MphCard(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -154,67 +210,78 @@ class _ProfileHeader extends StatelessWidget {
                         fontWeight: FontWeight.w900,
                       ),
                     ),
-                    Text('@${profile.username} · ${profile.country}'),
                     Text(
-                      profile.playerNumber,
-                      style: TextStyle(
-                        color: scheme.onSurface.withValues(alpha: .72),
-                        fontSize: 12,
-                      ),
+                      countryName.isEmpty
+                          ? '@${profile.username}'
+                          : '@${profile.username} · $countryName',
                     ),
+                    if (profile.hasPlayerStats &&
+                        profile.playerNumber.isNotEmpty)
+                      Text(
+                        profile.playerNumber,
+                        style: TextStyle(
+                          color: scheme.onSurface.withValues(alpha: .72),
+                          fontSize: 12,
+                        ),
+                      ),
                   ],
                 ),
               ),
-              Column(
-                children: [
-                  Text(
-                    '${profile.rating}',
-                    style: TextStyle(
-                      fontSize: 26,
-                      fontWeight: FontWeight.w900,
-                      color: palette.green,
+              if (profile.hasPlayerStats)
+                Column(
+                  children: [
+                    Text(
+                      '${profile.rating}',
+                      style: TextStyle(
+                        fontSize: 26,
+                        fontWeight: FontWeight.w900,
+                        color: palette.green,
+                      ),
                     ),
-                  ),
-                  Text(l10n.rating, style: const TextStyle(fontSize: 12)),
-                ],
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              _stat(l10n.gamesPlayed, profile.gamesPlayed, palette.navy),
-              _stat(l10n.wins, profile.wins, palette.green),
-              _stat(l10n.losses, profile.losses, palette.red),
-              _stat(
-                l10n.draws,
-                profile.draws,
-                scheme.onSurface.withValues(alpha: .72),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 4,
-            children: [
-              for (final badge in profile.badges)
-                Chip(
-                  avatar: Icon(
-                    Icons.military_tech,
-                    size: 16,
-                    color: palette.red,
-                  ),
-                  label: Text(switch (badge) {
-                    'Early Adopter' => l10n.badgeEarlyAdopter,
-                    'First Win' => l10n.badgeFirstWin,
-                    '10-Game Streak' => l10n.badgeGameStreak,
-                    _ => badge,
-                  }, style: const TextStyle(fontSize: 12)),
-                  visualDensity: VisualDensity.compact,
+                    Text(l10n.rating, style: const TextStyle(fontSize: 12)),
+                  ],
                 ),
             ],
           ),
+          if (profile.hasPlayerStats) ...[
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                _stat(l10n.gamesPlayed, profile.gamesPlayed, palette.navy),
+                _stat(l10n.wins, profile.wins, palette.green),
+                _stat(l10n.losses, profile.losses, palette.red),
+                _stat(
+                  l10n.draws,
+                  profile.draws,
+                  scheme.onSurface.withValues(alpha: .72),
+                ),
+              ],
+            ),
+            if (profile.badges.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  for (final badge in profile.badges)
+                    Chip(
+                      avatar: Icon(
+                        Icons.military_tech,
+                        size: 16,
+                        color: palette.red,
+                      ),
+                      label: Text(switch (badge) {
+                        'Early Adopter' => l10n.badgeEarlyAdopter,
+                        'First Win' => l10n.badgeFirstWin,
+                        '10-Game Streak' => l10n.badgeGameStreak,
+                        _ => badge,
+                      }, style: const TextStyle(fontSize: 12)),
+                      visualDensity: VisualDensity.compact,
+                    ),
+                ],
+              ),
+            ],
+          ],
         ],
       ),
     );

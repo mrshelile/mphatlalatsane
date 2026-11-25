@@ -1,0 +1,309 @@
+import 'dart:async';
+
+import 'package:chess_engine/chess_engine.dart';
+import 'package:data_layer/data_layer.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mphatlalatsane/bl_presentation/auth/controllers/auth_controller.dart';
+import 'package:mphatlalatsane/bl_presentation/online/controllers/online_clock.dart';
+import 'package:mphatlalatsane/bl_presentation/online/controllers/online_controller_state.dart';
+import 'package:mphatlalatsane/bl_presentation/online/controllers/online_providers.dart';
+import 'package:mphatlalatsane/bl_presentation/online/data/online_game_reconciliation.dart';
+import 'package:mphatlalatsane/bl_presentation/online/data/supabase_online_game_repository.dart';
+import 'package:mphatlalatsane/bl_presentation/online/data/uci.dart';
+
+final onlineGameControllerProvider = NotifierProvider.autoDispose
+    .family<OnlineGameController, OnlineGameState, String>(
+      OnlineGameController.new,
+    );
+
+class OnlineGameController
+    extends AutoDisposeFamilyNotifier<OnlineGameState, String>
+    with WidgetsBindingObserver {
+  late String _gameId;
+  Timer? _clockTimer;
+  OnlineGameWatch? _watch;
+  StreamSubscription<void>? _changesSubscription;
+  StreamSubscription<OnlineGameConnectionStatus>? _statusSubscription;
+  bool _disposed = false;
+  bool _actionInFlight = false;
+  bool _reconnecting = false;
+
+  OnlineGameRepository get _repository =>
+      ref.read(onlineGameRepositoryProvider);
+
+  @override
+  OnlineGameState build(String gameId) {
+    _gameId = gameId;
+    _disposed = false;
+    WidgetsBinding.instance.addObserver(this);
+    ref.onDispose(() {
+      _disposed = true;
+      _clockTimer?.cancel();
+      WidgetsBinding.instance.removeObserver(this);
+      unawaited(_cancelWatch());
+    });
+    unawaited(Future<void>.microtask(_initialize));
+    return const OnlineGameState();
+  }
+
+  Future<void> _initialize() async {
+    final loaded = await _refreshFromServer();
+    if (_disposed || !loaded) return;
+    _subscribe();
+  }
+
+  void _subscribe() {
+    if (_disposed || _watch != null) return;
+    final watch = _repository.watchGame(_gameId);
+    _watch = watch;
+    _statusSubscription = watch.connectionStatus.listen(_onConnectionStatus);
+    _changesSubscription = watch.changes.listen((_) {
+      unawaited(_refreshFromServer());
+    });
+  }
+
+  void _onConnectionStatus(OnlineGameConnectionStatus status) {
+    if (status == OnlineGameConnectionStatus.subscribed ||
+        _disposed ||
+        _reconnecting) {
+      return;
+    }
+    unawaited(_reconnect());
+  }
+
+  Future<void> _reconnect() async {
+    if (_disposed || _reconnecting) return;
+    _reconnecting = true;
+    state = state.copyWith(
+      phase: OnlineGamePhase.reconnecting,
+      errorMessage: null,
+    );
+    await _cancelWatch();
+    _subscribe();
+    final loaded = await _refreshFromServer();
+    if (!loaded && !_disposed) {
+      state = state.copyWith(phase: OnlineGamePhase.error);
+    } else if (!_disposed &&
+        state.phase == OnlineGamePhase.reconnecting &&
+        state.game != null) {
+      state = state.copyWith(phase: _phaseFor(state.game!.status));
+    }
+    _reconnecting = false;
+  }
+
+  Future<bool> refresh() => _refreshFromServer();
+
+  Future<bool> _refreshFromServer({bool preserveError = false}) async {
+    if (_disposed) return false;
+    try {
+      final game = await _repository.getGame(_gameId);
+      final incomingMoves = await _repository.getMoves(_gameId);
+      if (_disposed) return false;
+
+      final currentGame = state.game;
+      if (currentGame != null && !shouldApplyGameUpdate(currentGame, game)) {
+        return true;
+      }
+
+      var merged = mergeMoves(state.moves, incomingMoves);
+      if (merged.shouldRefetchAll || merged.moves.length != game.ply) {
+        final allMoves = await _repository.getMoves(_gameId);
+        merged = mergeMoves(const [], allMoves);
+      }
+      if (merged.shouldRefetchAll || merged.moves.length != game.ply) {
+        throw const OnlineGameRepositoryFailure(
+          message: 'The move history is incomplete. Please retry.',
+        );
+      }
+
+      final position = Position.fromFen(game.fen);
+      final clock = calculateOnlineClock(
+        game: game,
+        serverTimeOffset: _repository.serverTimeOffset,
+        localNow: ref.read(onlineNowProvider)(),
+        userId: ref.read(currentUserProvider)?.id,
+      );
+      state = state.copyWith(
+        phase: _phaseFor(game.status),
+        game: game,
+        moves: merged.moves,
+        confirmedPosition: position,
+        displayPosition: position,
+        clock: clock,
+        hasUnconfirmedMove: false,
+        errorMessage: preserveError ? state.errorMessage : null,
+      );
+      _syncClockTicker(game.status);
+      return true;
+    } on OnlineGameRepositoryFailure catch (failure) {
+      if (!_disposed) {
+        state = state.copyWith(
+          phase: OnlineGamePhase.error,
+          errorMessage: failure.message,
+        );
+      }
+      return false;
+    } on Exception {
+      if (!_disposed) {
+        state = state.copyWith(
+          phase: OnlineGamePhase.error,
+          errorMessage: 'The game could not be loaded. Please retry.',
+        );
+      }
+      return false;
+    }
+  }
+
+  Future<bool> submitMove(Move move) async {
+    if (_actionInFlight || state.phase != OnlineGamePhase.active) return false;
+    final game = state.game;
+    final position = state.confirmedPosition;
+    if (game == null || position == null) return false;
+
+    final uci = onlineMoveToUci(move);
+    Move? legalMove;
+    for (final candidate in position.legalMovesFrom(move.from)) {
+      if (onlineMoveToUci(candidate) == uci) {
+        legalMove = candidate;
+        break;
+      }
+    }
+    if (legalMove == null) {
+      state = state.copyWith(errorMessage: 'That move is not legal.');
+      return false;
+    }
+
+    _actionInFlight = true;
+    state = state.copyWith(
+      isActionInFlight: true,
+      hasUnconfirmedMove: true,
+      displayPosition: position.apply(legalMove),
+      errorMessage: null,
+    );
+    try {
+      final result = await _repository.submitMove(
+        gameId: _gameId,
+        uci: uci,
+        expectedPly: game.ply,
+      );
+      if (result.accepted == false) {
+        final timedOut = result.termination == 'timeout';
+        _rollbackMove(
+          timedOut
+              ? 'The game ended on time.'
+              : 'The move was not accepted. The game has been refreshed.',
+        );
+        await _refreshFromServer(preserveError: true);
+        return false;
+      }
+
+      await _refreshFromServer();
+      return true;
+    } on OnlineGameRepositoryFailure catch (failure) {
+      _rollbackMove(failure.message);
+      await _refreshFromServer(preserveError: true);
+      return false;
+    } on Exception {
+      _rollbackMove('Connection problem. The move was not accepted.');
+      await _refreshFromServer(preserveError: true);
+      return false;
+    } finally {
+      _actionInFlight = false;
+      if (!_disposed) state = state.copyWith(isActionInFlight: false);
+    }
+  }
+
+  Future<bool> resign() => _runGameAction(_repository.resign);
+
+  Future<bool> claimTimeout() {
+    if (state.clock?.canClaimTimeout != true) return Future.value(false);
+    return _runGameAction(_repository.claimTimeout);
+  }
+
+  Future<bool> _runGameAction(
+    Future<OnlineGameActionResult> Function(String) action,
+  ) async {
+    if (_actionInFlight || state.game == null) return false;
+    _actionInFlight = true;
+    state = state.copyWith(isActionInFlight: true, errorMessage: null);
+    try {
+      final result = await action(_gameId);
+      if (result.accepted == false) {
+        state = state.copyWith(
+          errorMessage:
+              'The action was not accepted. The game has been refreshed.',
+        );
+        await _refreshFromServer(preserveError: true);
+        return false;
+      }
+      await _refreshFromServer();
+      return true;
+    } on OnlineGameRepositoryFailure catch (failure) {
+      state = state.copyWith(errorMessage: failure.message);
+      await _refreshFromServer(preserveError: true);
+      return false;
+    } on Exception {
+      state = state.copyWith(
+        errorMessage: 'Connection problem. The action was not accepted.',
+      );
+      await _refreshFromServer(preserveError: true);
+      return false;
+    } finally {
+      _actionInFlight = false;
+      if (!_disposed) state = state.copyWith(isActionInFlight: false);
+    }
+  }
+
+  void _rollbackMove(String message) {
+    if (_disposed) return;
+    state = state.copyWith(
+      displayPosition: state.confirmedPosition,
+      hasUnconfirmedMove: false,
+      errorMessage: message,
+    );
+  }
+
+  void _syncClockTicker(OnlineGameStatus status) {
+    _clockTimer?.cancel();
+    _clockTimer = null;
+    if (status != OnlineGameStatus.active) return;
+    _clockTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (_disposed) return;
+      final game = state.game;
+      if (game == null || game.status != OnlineGameStatus.active) return;
+      state = state.copyWith(
+        clock: calculateOnlineClock(
+          game: game,
+          serverTimeOffset: _repository.serverTimeOffset,
+          localNow: ref.read(onlineNowProvider)(),
+          userId: ref.read(currentUserProvider)?.id,
+        ),
+      );
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState lifecycleState) {
+    if (lifecycleState == AppLifecycleState.resumed) {
+      unawaited(_refreshFromServer());
+    }
+  }
+
+  Future<void> _cancelWatch() async {
+    await _changesSubscription?.cancel();
+    await _statusSubscription?.cancel();
+    _changesSubscription = null;
+    _statusSubscription = null;
+    final watch = _watch;
+    _watch = null;
+    await watch?.cancel();
+  }
+}
+
+OnlineGamePhase _phaseFor(OnlineGameStatus status) => switch (status) {
+  OnlineGameStatus.waiting => OnlineGamePhase.waitingForOpponent,
+  OnlineGameStatus.active => OnlineGamePhase.active,
+  OnlineGameStatus.finished => OnlineGamePhase.finished,
+  OnlineGameStatus.aborted => OnlineGamePhase.aborted,
+};

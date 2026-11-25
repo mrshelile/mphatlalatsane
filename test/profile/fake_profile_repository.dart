@@ -16,6 +16,9 @@ class FakeProfileRepository implements ProfileRepository {
   int getMyProfileCalls = 0;
   int getProfileCalls = 0;
   int updateMyProfileCalls = 0;
+  int usernameAvailabilityCalls = 0;
+  String? lastCheckedUsername;
+  bool usernameAvailable = true;
 
   @override
   Future<PlayerProfile> getMyProfile() async {
@@ -64,5 +67,9 @@ class FakeProfileRepository implements ProfileRepository {
   }
 
   @override
-  Future<bool> isUsernameAvailable(String username) async => true;
+  Future<bool> isUsernameAvailable(String username) async {
+    usernameAvailabilityCalls++;
+    lastCheckedUsername = username;
+    return usernameAvailable;
+  }
 }

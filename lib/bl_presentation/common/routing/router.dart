@@ -10,6 +10,7 @@ import 'package:mphatlalatsane/bl_presentation/auth/views/reset_password_screen.
 import 'package:mphatlalatsane/bl_presentation/chess/views/chess_screen.dart';
 import 'package:mphatlalatsane/bl_presentation/history/views/history_screen.dart';
 import 'package:mphatlalatsane/bl_presentation/play/views/home_screen.dart';
+import 'package:mphatlalatsane/bl_presentation/profile/views/profile_edit_screen.dart';
 import 'package:mphatlalatsane/bl_presentation/profile/views/profile_screen.dart';
 import 'package:mphatlalatsane/bl_presentation/settings/views/settings_screen.dart';
 import 'package:mphatlalatsane/bl_presentation/wallet/views/wallet_screen.dart';
@@ -22,6 +23,7 @@ abstract final class AppRoutes {
   static const settings = '/settings';
   static const chess = '/chess';
   static const history = '/history';
+  static const profileEdit = '/profile/edit';
   static const authLogin = '/auth/login';
   static const authRegister = '/auth/register';
   static const authForgotPassword = '/auth/forgot-password';
@@ -45,7 +47,9 @@ String? authRedirect(AuthUser? user, bool recovering, String location) {
     return AppRoutes.authResetPassword;
   }
   if (user == null &&
-      (_isRouteOrChild(path, '/online') || _isRouteOrChild(path, '/account'))) {
+      (_isRouteOrChild(path, '/online') ||
+          _isRouteOrChild(path, '/account') ||
+          _isRouteOrChild(path, AppRoutes.profileEdit))) {
     return AppRoutes.authLogin;
   }
   if (user != null &&
@@ -99,6 +103,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.profile,
         builder: (_, _) => const ProfileScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.profileEdit,
+        builder: (_, _) => const ProfileEditScreen(),
       ),
       GoRoute(
         path: AppRoutes.settings,
