@@ -68,6 +68,21 @@ OnlineGameRepositoryFailure onlineGameFailureForPostgrestError({
           normalized.contains('already has') ||
           normalized.contains('game is active'))) {
     mappedMessage = 'This game is no longer available.';
+  } else if (operation == 'respond_draw_offer RPC' &&
+      normalized.contains('own draw offer')) {
+    mappedMessage = 'You cannot respond to your own draw offer.';
+  } else if (operation == 'offer_draw RPC' &&
+      (code == '23505' || normalized.contains('draw offer already pending'))) {
+    mappedMessage = 'A draw offer is already pending.';
+  } else if ((operation == 'offer_draw RPC' ||
+          operation == 'respond_draw_offer RPC') &&
+      (normalized.contains('draw offer is no longer pending') ||
+          normalized.contains('draw offer already pending'))) {
+    mappedMessage = 'This draw offer is no longer available.';
+  } else if ((operation == 'offer_draw RPC' ||
+          operation == 'respond_draw_offer RPC') &&
+      normalized.contains('game is not active')) {
+    mappedMessage = 'This game is no longer active.';
   } else if (normalized.contains('expired')) {
     mappedMessage = 'This game has expired.';
   } else if (normalized.contains('cancelled') ||
@@ -119,6 +134,16 @@ OnlineGameMove onlineGameMoveFromRow(Map<String, dynamic> row) =>
       fenAfter: _requiredString(row, 'fen_after'),
       whiteMs: _requiredInt(row, 'white_ms'),
       blackMs: _requiredInt(row, 'black_ms'),
+    );
+
+OnlineDrawOffer onlineDrawOfferFromRow(Map<String, dynamic> row) =>
+    OnlineDrawOffer(
+      id: _requiredString(row, 'id'),
+      gameId: _requiredString(row, 'game_id'),
+      offeredBy: _requiredString(row, 'offered_by'),
+      status: _drawOfferStatus(row['status']),
+      createdAt: _requiredDateTime(row, 'created_at'),
+      resolvedAt: _optionalDateTime(row, 'resolved_at'),
     );
 
 OnlinePlayerSummary onlinePlayerSummaryFromRow(Map<String, dynamic> row) {
@@ -279,6 +304,19 @@ class SupabaseOnlineGameRepository implements OnlineGameRepository {
       });
 
   @override
+  Future<OnlineDrawOffer?> getLatestDrawOffer(String gameId) =>
+      _guard('get latest draw offer', () async {
+        final row = await _client
+            .from('draw_offers')
+            .select('id, game_id, offered_by, status, created_at, resolved_at')
+            .eq('game_id', gameId)
+            .order('created_at', ascending: false)
+            .limit(1)
+            .maybeSingle();
+        return row == null ? null : onlineDrawOfferFromRow(row);
+      });
+
+  @override
   OnlineGameWatch watchLobby() => _watchChanges(
     'online-lobby',
     (channel, emit) => channel.onPostgresChanges(
@@ -314,6 +352,17 @@ class SupabaseOnlineGameRepository implements OnlineGameRepository {
             value: gameId,
           ),
           callback: (_) => emit(),
+        )
+        .onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'draw_offers',
+          filter: PostgresChangeFilter(
+            type: PostgresChangeFilterType.eq,
+            column: 'game_id',
+            value: gameId,
+          ),
+          callback: (_) => emit(),
         ),
   );
 
@@ -334,19 +383,9 @@ class SupabaseOnlineGameRepository implements OnlineGameRepository {
   });
 
   @override
-  Future<OnlineGame> joinGame(String gameId) =>
-      _guard('join_game RPC', () async {
-        await _client.rpc<void>('join_game', params: {'p_game_id': gameId});
-        final row = await _client
-            .from('games')
-            .select(_gameSelectColumns)
-            .eq('id', gameId)
-            .maybeSingle();
-        if (row == null) {
-          throw const OnlineGameRepositoryFailure(message: _notFoundMessage);
-        }
-        return onlineGameFromRow(row);
-      });
+  Future<void> joinGame(String gameId) => _guard('join_game RPC', () async {
+    await _client.rpc<void>('join_game', params: {'p_game_id': gameId});
+  });
 
   @override
   Future<void> cancelGame(String gameId) => _guard('cancel_game RPC', () async {
@@ -414,6 +453,34 @@ class SupabaseOnlineGameRepository implements OnlineGameRepository {
   @override
   Future<OnlineGameActionResult> claimTimeout(String gameId) =>
       _invokeAction({'action': 'claim_timeout', 'gameId': gameId});
+
+  @override
+  Future<OnlineDrawOffer> offerDraw(String gameId) =>
+      _guard('offer_draw RPC', () async {
+        final value = await _client.rpc<dynamic>(
+          'offer_draw',
+          params: {'p_game_id': gameId},
+        );
+        if (value is! Map) {
+          throw const OnlineGameRepositoryFailure(message: _genericMessage);
+        }
+        return onlineDrawOfferFromRow(Map<String, dynamic>.from(value));
+      });
+
+  @override
+  Future<OnlineGameActionResult> respondToDraw({
+    required String offerId,
+    required bool accept,
+  }) => _guard('respond_draw_offer RPC', () async {
+    final value = await _client.rpc<dynamic>(
+      'respond_draw_offer',
+      params: {'p_offer_id': offerId, 'p_accept': accept},
+    );
+    if (value is! Map) {
+      throw const OnlineGameRepositoryFailure(message: _genericMessage);
+    }
+    return onlineGameActionResultFromJson(Map<String, dynamic>.from(value));
+  });
 
   Future<OnlineGameActionResult> _invokeAction(Map<String, Object?> body) =>
       _guard('${body['action']} Edge Function', () async {
@@ -624,6 +691,14 @@ OnlineGameResult? _gameResult(Object? value) => switch (value) {
   'white' => OnlineGameResult.white,
   'black' => OnlineGameResult.black,
   'draw' => OnlineGameResult.draw,
+  _ => throw const OnlineGameRepositoryFailure(message: _genericMessage),
+};
+
+OnlineDrawOfferStatus _drawOfferStatus(Object? value) => switch (value) {
+  'pending' => OnlineDrawOfferStatus.pending,
+  'accepted' => OnlineDrawOfferStatus.accepted,
+  'declined' => OnlineDrawOfferStatus.declined,
+  'invalidated' => OnlineDrawOfferStatus.invalidated,
   _ => throw const OnlineGameRepositoryFailure(message: _genericMessage),
 };
 

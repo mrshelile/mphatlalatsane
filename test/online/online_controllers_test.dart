@@ -219,7 +219,6 @@ void main() {
         );
         repository.moves['game-1'] = [_move(1, 'e2e4')];
         repository.emitGameChange('game-1');
-
         await _waitUntil(
           () =>
               container.read(onlineGameControllerProvider('game-1')).phase ==

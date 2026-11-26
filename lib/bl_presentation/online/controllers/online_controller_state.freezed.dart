@@ -324,7 +324,7 @@ as String?,
 /// @nodoc
 mixin _$OnlineGameState {
 
- OnlineGamePhase get phase; OnlineGame? get game; List<OnlineGameMove> get moves; Position? get confirmedPosition; Position? get displayPosition; OnlineClockReading? get clock; bool get isActionInFlight; bool get hasUnconfirmedMove; String? get errorMessage;
+ OnlineGamePhase get phase; OnlineGame? get game; List<OnlineGameMove> get moves; OnlineDrawOffer? get drawOffer; Position? get confirmedPosition; Position? get displayPosition; OnlineClockReading? get clock; bool get isActionInFlight; bool get hasUnconfirmedMove; String? get errorMessage;
 /// Create a copy of OnlineGameState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -336,20 +336,20 @@ $OnlineGameStateCopyWith<OnlineGameState> get copyWith => _$OnlineGameStateCopyW
 @override
 bool operator ==(Object other) {
   final _this = this as OnlineGameState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OnlineGameState&&(identical(other.phase, _this.phase) || other.phase == _this.phase)&&(identical(other.game, _this.game) || other.game == _this.game)&&const DeepCollectionEquality().equals(other.moves, _this.moves)&&(identical(other.confirmedPosition, _this.confirmedPosition) || other.confirmedPosition == _this.confirmedPosition)&&(identical(other.displayPosition, _this.displayPosition) || other.displayPosition == _this.displayPosition)&&(identical(other.clock, _this.clock) || other.clock == _this.clock)&&(identical(other.isActionInFlight, _this.isActionInFlight) || other.isActionInFlight == _this.isActionInFlight)&&(identical(other.hasUnconfirmedMove, _this.hasUnconfirmedMove) || other.hasUnconfirmedMove == _this.hasUnconfirmedMove)&&(identical(other.errorMessage, _this.errorMessage) || other.errorMessage == _this.errorMessage));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is OnlineGameState&&(identical(other.phase, _this.phase) || other.phase == _this.phase)&&(identical(other.game, _this.game) || other.game == _this.game)&&const DeepCollectionEquality().equals(other.moves, _this.moves)&&(identical(other.drawOffer, _this.drawOffer) || other.drawOffer == _this.drawOffer)&&(identical(other.confirmedPosition, _this.confirmedPosition) || other.confirmedPosition == _this.confirmedPosition)&&(identical(other.displayPosition, _this.displayPosition) || other.displayPosition == _this.displayPosition)&&(identical(other.clock, _this.clock) || other.clock == _this.clock)&&(identical(other.isActionInFlight, _this.isActionInFlight) || other.isActionInFlight == _this.isActionInFlight)&&(identical(other.hasUnconfirmedMove, _this.hasUnconfirmedMove) || other.hasUnconfirmedMove == _this.hasUnconfirmedMove)&&(identical(other.errorMessage, _this.errorMessage) || other.errorMessage == _this.errorMessage));
 }
 
 
 @override
 int get hashCode {
   final _this = this as OnlineGameState;
-  return Object.hash(runtimeType,_this.phase,_this.game,const DeepCollectionEquality().hash(_this.moves),_this.confirmedPosition,_this.displayPosition,_this.clock,_this.isActionInFlight,_this.hasUnconfirmedMove,_this.errorMessage);
+  return Object.hash(runtimeType,_this.phase,_this.game,const DeepCollectionEquality().hash(_this.moves),_this.drawOffer,_this.confirmedPosition,_this.displayPosition,_this.clock,_this.isActionInFlight,_this.hasUnconfirmedMove,_this.errorMessage);
 }
 
 @override
 String toString() {
   final _this = this as OnlineGameState;
-  return 'OnlineGameState(phase: ${_this.phase}, game: ${_this.game}, moves: ${_this.moves}, confirmedPosition: ${_this.confirmedPosition}, displayPosition: ${_this.displayPosition}, clock: ${_this.clock}, isActionInFlight: ${_this.isActionInFlight}, hasUnconfirmedMove: ${_this.hasUnconfirmedMove}, errorMessage: ${_this.errorMessage})';
+  return 'OnlineGameState(phase: ${_this.phase}, game: ${_this.game}, moves: ${_this.moves}, drawOffer: ${_this.drawOffer}, confirmedPosition: ${_this.confirmedPosition}, displayPosition: ${_this.displayPosition}, clock: ${_this.clock}, isActionInFlight: ${_this.isActionInFlight}, hasUnconfirmedMove: ${_this.hasUnconfirmedMove}, errorMessage: ${_this.errorMessage})';
 }
 
 
@@ -360,7 +360,7 @@ abstract mixin class $OnlineGameStateCopyWith<$Res>  {
   factory $OnlineGameStateCopyWith(OnlineGameState value, $Res Function(OnlineGameState) _then) = _$OnlineGameStateCopyWithImpl;
 @useResult
 $Res call({
- OnlineGamePhase phase, OnlineGame? game, List<OnlineGameMove> moves, Position? confirmedPosition, Position? displayPosition, OnlineClockReading? clock, bool isActionInFlight, bool hasUnconfirmedMove, String? errorMessage
+ OnlineGamePhase phase, OnlineGame? game, List<OnlineGameMove> moves, OnlineDrawOffer? drawOffer, Position? confirmedPosition, Position? displayPosition, OnlineClockReading? clock, bool isActionInFlight, bool hasUnconfirmedMove, String? errorMessage
 });
 
 
@@ -377,12 +377,13 @@ class _$OnlineGameStateCopyWithImpl<$Res>
 
 /// Create a copy of OnlineGameState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? phase = null,Object? game = freezed,Object? moves = null,Object? confirmedPosition = freezed,Object? displayPosition = freezed,Object? clock = freezed,Object? isActionInFlight = null,Object? hasUnconfirmedMove = null,Object? errorMessage = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? phase = null,Object? game = freezed,Object? moves = null,Object? drawOffer = freezed,Object? confirmedPosition = freezed,Object? displayPosition = freezed,Object? clock = freezed,Object? isActionInFlight = null,Object? hasUnconfirmedMove = null,Object? errorMessage = freezed,}) {
   return _then(OnlineGameState(
 phase: null == phase ? _self.phase : phase // ignore: cast_nullable_to_non_nullable
 as OnlineGamePhase,game: freezed == game ? _self.game : game // ignore: cast_nullable_to_non_nullable
 as OnlineGame?,moves: null == moves ? _self.moves : moves // ignore: cast_nullable_to_non_nullable
-as List<OnlineGameMove>,confirmedPosition: freezed == confirmedPosition ? _self.confirmedPosition : confirmedPosition // ignore: cast_nullable_to_non_nullable
+as List<OnlineGameMove>,drawOffer: freezed == drawOffer ? _self.drawOffer : drawOffer // ignore: cast_nullable_to_non_nullable
+as OnlineDrawOffer?,confirmedPosition: freezed == confirmedPosition ? _self.confirmedPosition : confirmedPosition // ignore: cast_nullable_to_non_nullable
 as Position?,displayPosition: freezed == displayPosition ? _self.displayPosition : displayPosition // ignore: cast_nullable_to_non_nullable
 as Position?,clock: freezed == clock ? _self.clock : clock // ignore: cast_nullable_to_non_nullable
 as OnlineClockReading?,isActionInFlight: null == isActionInFlight ? _self.isActionInFlight : isActionInFlight // ignore: cast_nullable_to_non_nullable
@@ -485,10 +486,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( OnlineGamePhase phase,  OnlineGame? game,  List<OnlineGameMove> moves,  Position? confirmedPosition,  Position? displayPosition,  OnlineClockReading? clock,  bool isActionInFlight,  bool hasUnconfirmedMove,  String? errorMessage)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( OnlineGamePhase phase,  OnlineGame? game,  List<OnlineGameMove> moves,  OnlineDrawOffer? drawOffer,  Position? confirmedPosition,  Position? displayPosition,  OnlineClockReading? clock,  bool isActionInFlight,  bool hasUnconfirmedMove,  String? errorMessage)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _OnlineGameState() when $default != null:
-return $default(_that.phase,_that.game,_that.moves,_that.confirmedPosition,_that.displayPosition,_that.clock,_that.isActionInFlight,_that.hasUnconfirmedMove,_that.errorMessage);case _:
+return $default(_that.phase,_that.game,_that.moves,_that.drawOffer,_that.confirmedPosition,_that.displayPosition,_that.clock,_that.isActionInFlight,_that.hasUnconfirmedMove,_that.errorMessage);case _:
   return orElse();
 
 }
@@ -506,10 +507,10 @@ return $default(_that.phase,_that.game,_that.moves,_that.confirmedPosition,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( OnlineGamePhase phase,  OnlineGame? game,  List<OnlineGameMove> moves,  Position? confirmedPosition,  Position? displayPosition,  OnlineClockReading? clock,  bool isActionInFlight,  bool hasUnconfirmedMove,  String? errorMessage)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( OnlineGamePhase phase,  OnlineGame? game,  List<OnlineGameMove> moves,  OnlineDrawOffer? drawOffer,  Position? confirmedPosition,  Position? displayPosition,  OnlineClockReading? clock,  bool isActionInFlight,  bool hasUnconfirmedMove,  String? errorMessage)  $default,) {final _that = this;
 switch (_that) {
 case _OnlineGameState():
-return $default(_that.phase,_that.game,_that.moves,_that.confirmedPosition,_that.displayPosition,_that.clock,_that.isActionInFlight,_that.hasUnconfirmedMove,_that.errorMessage);case _:
+return $default(_that.phase,_that.game,_that.moves,_that.drawOffer,_that.confirmedPosition,_that.displayPosition,_that.clock,_that.isActionInFlight,_that.hasUnconfirmedMove,_that.errorMessage);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -526,10 +527,10 @@ return $default(_that.phase,_that.game,_that.moves,_that.confirmedPosition,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( OnlineGamePhase phase,  OnlineGame? game,  List<OnlineGameMove> moves,  Position? confirmedPosition,  Position? displayPosition,  OnlineClockReading? clock,  bool isActionInFlight,  bool hasUnconfirmedMove,  String? errorMessage)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( OnlineGamePhase phase,  OnlineGame? game,  List<OnlineGameMove> moves,  OnlineDrawOffer? drawOffer,  Position? confirmedPosition,  Position? displayPosition,  OnlineClockReading? clock,  bool isActionInFlight,  bool hasUnconfirmedMove,  String? errorMessage)?  $default,) {final _that = this;
 switch (_that) {
 case _OnlineGameState() when $default != null:
-return $default(_that.phase,_that.game,_that.moves,_that.confirmedPosition,_that.displayPosition,_that.clock,_that.isActionInFlight,_that.hasUnconfirmedMove,_that.errorMessage);case _:
+return $default(_that.phase,_that.game,_that.moves,_that.drawOffer,_that.confirmedPosition,_that.displayPosition,_that.clock,_that.isActionInFlight,_that.hasUnconfirmedMove,_that.errorMessage);case _:
   return null;
 
 }
@@ -541,7 +542,7 @@ return $default(_that.phase,_that.game,_that.moves,_that.confirmedPosition,_that
 
 
 class _OnlineGameState implements OnlineGameState {
-  const _OnlineGameState({this.phase = OnlineGamePhase.loading, this.game,  List<OnlineGameMove> moves = const <OnlineGameMove>[], this.confirmedPosition, this.displayPosition, this.clock, this.isActionInFlight = false, this.hasUnconfirmedMove = false, this.errorMessage}): _moves = moves;
+  const _OnlineGameState({this.phase = OnlineGamePhase.loading, this.game,  List<OnlineGameMove> moves = const <OnlineGameMove>[], this.drawOffer, this.confirmedPosition, this.displayPosition, this.clock, this.isActionInFlight = false, this.hasUnconfirmedMove = false, this.errorMessage}): _moves = moves;
   
 
 @override@JsonKey() final  OnlineGamePhase phase;
@@ -553,6 +554,7 @@ class _OnlineGameState implements OnlineGameState {
   return EqualUnmodifiableListView(_moves);
 }
 
+@override final  OnlineDrawOffer? drawOffer;
 @override final  Position? confirmedPosition;
 @override final  Position? displayPosition;
 @override final  OnlineClockReading? clock;
@@ -570,18 +572,18 @@ _$OnlineGameStateCopyWith<_OnlineGameState> get copyWith => __$OnlineGameStateCo
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _OnlineGameState&&(identical(other.phase, phase) || other.phase == phase)&&(identical(other.game, game) || other.game == game)&&const DeepCollectionEquality().equals(other.moves, _moves)&&(identical(other.confirmedPosition, confirmedPosition) || other.confirmedPosition == confirmedPosition)&&(identical(other.displayPosition, displayPosition) || other.displayPosition == displayPosition)&&(identical(other.clock, clock) || other.clock == clock)&&(identical(other.isActionInFlight, isActionInFlight) || other.isActionInFlight == isActionInFlight)&&(identical(other.hasUnconfirmedMove, hasUnconfirmedMove) || other.hasUnconfirmedMove == hasUnconfirmedMove)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _OnlineGameState&&(identical(other.phase, phase) || other.phase == phase)&&(identical(other.game, game) || other.game == game)&&const DeepCollectionEquality().equals(other.moves, _moves)&&(identical(other.drawOffer, drawOffer) || other.drawOffer == drawOffer)&&(identical(other.confirmedPosition, confirmedPosition) || other.confirmedPosition == confirmedPosition)&&(identical(other.displayPosition, displayPosition) || other.displayPosition == displayPosition)&&(identical(other.clock, clock) || other.clock == clock)&&(identical(other.isActionInFlight, isActionInFlight) || other.isActionInFlight == isActionInFlight)&&(identical(other.hasUnconfirmedMove, hasUnconfirmedMove) || other.hasUnconfirmedMove == hasUnconfirmedMove)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,phase,game,const DeepCollectionEquality().hash(_moves),confirmedPosition,displayPosition,clock,isActionInFlight,hasUnconfirmedMove,errorMessage);
+    return Object.hash(runtimeType,phase,game,const DeepCollectionEquality().hash(_moves),drawOffer,confirmedPosition,displayPosition,clock,isActionInFlight,hasUnconfirmedMove,errorMessage);
 }
 
 @override
 String toString() {
-    return 'OnlineGameState(phase: $phase, game: $game, moves: $moves, confirmedPosition: $confirmedPosition, displayPosition: $displayPosition, clock: $clock, isActionInFlight: $isActionInFlight, hasUnconfirmedMove: $hasUnconfirmedMove, errorMessage: $errorMessage)';
+    return 'OnlineGameState(phase: $phase, game: $game, moves: $moves, drawOffer: $drawOffer, confirmedPosition: $confirmedPosition, displayPosition: $displayPosition, clock: $clock, isActionInFlight: $isActionInFlight, hasUnconfirmedMove: $hasUnconfirmedMove, errorMessage: $errorMessage)';
 }
 
 
@@ -592,7 +594,7 @@ abstract mixin class _$OnlineGameStateCopyWith<$Res> implements $OnlineGameState
   factory _$OnlineGameStateCopyWith(_OnlineGameState value, $Res Function(_OnlineGameState) _then) = __$OnlineGameStateCopyWithImpl;
 @override @useResult
 $Res call({
- OnlineGamePhase phase, OnlineGame? game, List<OnlineGameMove> moves, Position? confirmedPosition, Position? displayPosition, OnlineClockReading? clock, bool isActionInFlight, bool hasUnconfirmedMove, String? errorMessage
+ OnlineGamePhase phase, OnlineGame? game, List<OnlineGameMove> moves, OnlineDrawOffer? drawOffer, Position? confirmedPosition, Position? displayPosition, OnlineClockReading? clock, bool isActionInFlight, bool hasUnconfirmedMove, String? errorMessage
 });
 
 
@@ -609,12 +611,13 @@ class __$OnlineGameStateCopyWithImpl<$Res>
 
 /// Create a copy of OnlineGameState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? phase = null,Object? game = freezed,Object? moves = null,Object? confirmedPosition = freezed,Object? displayPosition = freezed,Object? clock = freezed,Object? isActionInFlight = null,Object? hasUnconfirmedMove = null,Object? errorMessage = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? phase = null,Object? game = freezed,Object? moves = null,Object? drawOffer = freezed,Object? confirmedPosition = freezed,Object? displayPosition = freezed,Object? clock = freezed,Object? isActionInFlight = null,Object? hasUnconfirmedMove = null,Object? errorMessage = freezed,}) {
   return _then(_OnlineGameState(
 phase: null == phase ? _self.phase : phase // ignore: cast_nullable_to_non_nullable
 as OnlineGamePhase,game: freezed == game ? _self.game : game // ignore: cast_nullable_to_non_nullable
 as OnlineGame?,moves: null == moves ? _self._moves : moves // ignore: cast_nullable_to_non_nullable
-as List<OnlineGameMove>,confirmedPosition: freezed == confirmedPosition ? _self.confirmedPosition : confirmedPosition // ignore: cast_nullable_to_non_nullable
+as List<OnlineGameMove>,drawOffer: freezed == drawOffer ? _self.drawOffer : drawOffer // ignore: cast_nullable_to_non_nullable
+as OnlineDrawOffer?,confirmedPosition: freezed == confirmedPosition ? _self.confirmedPosition : confirmedPosition // ignore: cast_nullable_to_non_nullable
 as Position?,displayPosition: freezed == displayPosition ? _self.displayPosition : displayPosition // ignore: cast_nullable_to_non_nullable
 as Position?,clock: freezed == clock ? _self.clock : clock // ignore: cast_nullable_to_non_nullable
 as OnlineClockReading?,isActionInFlight: null == isActionInFlight ? _self.isActionInFlight : isActionInFlight // ignore: cast_nullable_to_non_nullable

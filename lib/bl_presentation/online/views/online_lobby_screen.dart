@@ -88,12 +88,7 @@ class _OnlineLobbyScreenState extends ConsumerState<OnlineLobbyScreen> {
                 icon: const Icon(Icons.refresh),
                 label: Text(l10n.retry),
               ),
-            ] else if (state.isLoading) ...[
-              const Padding(
-                padding: EdgeInsets.all(32),
-                child: Center(child: CircularProgressIndicator()),
-              ),
-            ] else ...[
+            ] else if (!state.isLoading) ...[
               _gameSection(
                 title: l10n.onlineOpenGames,
                 games: state.openGames,
@@ -328,7 +323,7 @@ class _OnlineLobbyScreenState extends ConsumerState<OnlineLobbyScreen> {
     final joined = await ref
         .read(onlineLobbyControllerProvider.notifier)
         .joinGame(gameId);
-    if (joined != null && mounted) {
+    if (joined && mounted) {
       await context.push(AppRoutes.onlineGamePath(gameId));
     }
   }

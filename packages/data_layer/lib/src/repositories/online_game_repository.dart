@@ -21,6 +21,8 @@ abstract interface class OnlineGameRepository {
 
   Future<List<OnlineGameMove>> getMoves(String gameId);
 
+  Future<OnlineDrawOffer?> getLatestDrawOffer(String gameId);
+
   /// Emits invalidation signals for the lobby; callers should refetch waiting
   /// games after each event.
   OnlineGameWatch watchLobby();
@@ -35,7 +37,7 @@ abstract interface class OnlineGameRepository {
     required int incrementSeconds,
   });
 
-  Future<OnlineGame> joinGame(String gameId);
+  Future<void> joinGame(String gameId);
 
   Future<void> cancelGame(String gameId);
 
@@ -52,6 +54,13 @@ abstract interface class OnlineGameRepository {
   Future<OnlineGameActionResult> resign(String gameId);
 
   Future<OnlineGameActionResult> claimTimeout(String gameId);
+
+  Future<OnlineDrawOffer> offerDraw(String gameId);
+
+  Future<OnlineGameActionResult> respondToDraw({
+    required String offerId,
+    required bool accept,
+  });
 }
 
 enum OnlineGameConnectionStatus { subscribed, channelError, closed, timedOut }

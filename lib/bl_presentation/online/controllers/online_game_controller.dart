@@ -136,20 +136,23 @@ class OnlineGameController
 
   Future<bool> _fetchAndApply({bool preserveError = false}) async {
     if (_disposed) return false;
+    final repository = _repository;
     try {
-      final game = await _repository.getGame(_gameId);
-      final incomingMoves = await _repository.getMoves(_gameId);
-      await _repository.getServerTime();
+      final game = await repository.getGame(_gameId);
+      final incomingMoves = await repository.getMoves(_gameId);
+      await repository.getServerTime();
+      final drawOffer = await repository.getLatestDrawOffer(_gameId);
       if (_disposed) return false;
 
       final currentGame = state.game;
+      state = state.copyWith(drawOffer: drawOffer);
       if (currentGame != null && !shouldApplyGameUpdate(currentGame, game)) {
         return true;
       }
 
       var merged = mergeMoves(state.moves, incomingMoves);
       if (merged.shouldRefetchAll || merged.moves.length != game.ply) {
-        final allMoves = await _repository.getMoves(_gameId);
+        final allMoves = await repository.getMoves(_gameId);
         merged = mergeMoves(const [], allMoves);
       }
       if (merged.shouldRefetchAll || merged.moves.length != game.ply) {
@@ -161,7 +164,7 @@ class OnlineGameController
       final position = Position.fromFen(game.fen);
       final clock = calculateOnlineClock(
         game: game,
-        serverTimeOffset: _repository.serverTimeOffset,
+        serverTimeOffset: repository.serverTimeOffset,
         localNow: ref.read(onlineNowProvider)(),
         userId: ref.read(currentUserProvider)?.id,
       );
@@ -263,6 +266,57 @@ class OnlineGameController
   Future<bool> claimTimeout() {
     if (state.clock?.canClaimTimeout != true) return Future.value(false);
     return _runGameAction(_repository.claimTimeout);
+  }
+
+  Future<bool> offerDraw() async {
+    if (_actionInFlight || state.phase != OnlineGamePhase.active) return false;
+    final game = state.game;
+    final userId = ref.read(currentUserProvider)?.id;
+    final existing = state.drawOffer;
+    if (game == null ||
+        userId == null ||
+        game.colorOf(userId) == null ||
+        existing?.status == OnlineDrawOfferStatus.pending) {
+      return false;
+    }
+
+    _actionInFlight = true;
+    state = state.copyWith(isActionInFlight: true, errorMessage: null);
+    try {
+      await _repository.offerDraw(_gameId);
+      await _refreshFromServer();
+      return true;
+    } on OnlineGameRepositoryFailure catch (failure) {
+      if (!_disposed) state = state.copyWith(errorMessage: failure.message);
+      await _refreshFromServer(preserveError: true);
+      return false;
+    } on Exception {
+      if (!_disposed) {
+        state = state.copyWith(
+          errorMessage: 'The draw offer could not be sent. Please retry.',
+        );
+      }
+      await _refreshFromServer(preserveError: true);
+      return false;
+    } finally {
+      _actionInFlight = false;
+      if (!_disposed) state = state.copyWith(isActionInFlight: false);
+    }
+  }
+
+  Future<bool> respondToDraw({required bool accept}) {
+    final offer = state.drawOffer;
+    final userId = ref.read(currentUserProvider)?.id;
+    if (state.phase != OnlineGamePhase.active ||
+        offer == null ||
+        offer.status != OnlineDrawOfferStatus.pending ||
+        userId == null ||
+        offer.offeredBy == userId) {
+      return Future.value(false);
+    }
+    return _runGameAction(
+      (_) => _repository.respondToDraw(offerId: offer.id, accept: accept),
+    );
   }
 
   Future<bool> _runGameAction(

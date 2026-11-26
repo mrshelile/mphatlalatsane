@@ -9,13 +9,16 @@ class FakeOnlineGameRepository implements OnlineGameRepository {
     Map<String, OnlineGame> games = const {},
     Map<String, List<OnlineGameMove>> moves = const {},
     this.currentUserId,
-  }) : games = Map.of(games),
+    FakeOnlineDrawBackend? drawBackend,
+  }) : _drawBackend = drawBackend ?? FakeOnlineDrawBackend(games: games),
        moves = {
          for (final entry in moves.entries)
            entry.key: List<OnlineGameMove>.of(entry.value),
        };
 
-  final Map<String, OnlineGame> games;
+  final FakeOnlineDrawBackend _drawBackend;
+  Map<String, OnlineGame> get games => _drawBackend.games;
+  Map<String, OnlineDrawOffer> get drawOffers => _drawBackend.offers;
   final Map<String, List<OnlineGameMove>> moves;
   final String? currentUserId;
   final Map<String, OnlinePlayerSummary> players = {};
@@ -46,9 +49,16 @@ class FakeOnlineGameRepository implements OnlineGameRepository {
   Completer<OnlineGameActionResult>? submitMoveCompleter;
   Completer<OnlineGameActionResult>? resignCompleter;
   Completer<OnlineGameActionResult>? claimTimeoutCompleter;
+  Completer<OnlineGame>? getGameCompleter;
   String nextCreatedGameId = 'created-game';
 
   int gameWatchCount(String gameId) => _gameWatches[gameId]?.length ?? 0;
+
+  @override
+  Future<OnlineDrawOffer?> getLatestDrawOffer(String gameId) async {
+    final offer = drawOffers[gameId];
+    return offer;
+  }
 
   @override
   Duration serverTimeOffset = Duration.zero;
@@ -87,30 +97,11 @@ class FakeOnlineGameRepository implements OnlineGameRepository {
   @override
   Future<OnlineGame> getGame(String gameId) async {
     getGameCalls++;
+    final completer = getGameCompleter;
+    if (completer != null) return await completer.future;
     final game = games[gameId];
     if (game == null) {
       throw const OnlineGameRepositoryFailure(message: 'Missing game.');
-    }
-    if (!game.hasOpponent && currentUserId != null) {
-      final active = game.whiteId == null
-          ? game.copyWith(
-              whiteId: currentUserId,
-              status: OnlineGameStatus.active,
-              startedAt: DateTime.utc(2026),
-              whiteMs: game.baseSeconds * 1000,
-              blackMs: game.baseSeconds * 1000,
-              lastMoveAt: DateTime.utc(2026),
-            )
-          : game.copyWith(
-              blackId: currentUserId,
-              status: OnlineGameStatus.active,
-              startedAt: DateTime.utc(2026),
-              whiteMs: game.baseSeconds * 1000,
-              blackMs: game.baseSeconds * 1000,
-              lastMoveAt: DateTime.utc(2026),
-            );
-      games[gameId] = active;
-      return active;
     }
     return game;
   }
@@ -169,7 +160,7 @@ class FakeOnlineGameRepository implements OnlineGameRepository {
   }
 
   @override
-  Future<OnlineGame> joinGame(String gameId) async {
+  Future<void> joinGame(String gameId) async {
     joinGameCalls++;
     final failure = joinGameFailure;
     if (failure != null) throw failure;
@@ -177,7 +168,26 @@ class FakeOnlineGameRepository implements OnlineGameRepository {
     if (game == null) {
       throw const OnlineGameRepositoryFailure(message: 'Missing game.');
     }
-    return game;
+    if (!game.hasOpponent && currentUserId != null) {
+      final active = game.whiteId == null
+          ? game.copyWith(
+              whiteId: currentUserId,
+              status: OnlineGameStatus.active,
+              startedAt: DateTime.utc(2026),
+              whiteMs: game.baseSeconds * 1000,
+              blackMs: game.baseSeconds * 1000,
+              lastMoveAt: DateTime.utc(2026),
+            )
+          : game.copyWith(
+              blackId: currentUserId,
+              status: OnlineGameStatus.active,
+              startedAt: DateTime.utc(2026),
+              whiteMs: game.baseSeconds * 1000,
+              blackMs: game.baseSeconds * 1000,
+              lastMoveAt: DateTime.utc(2026),
+            );
+      games[gameId] = active;
+    }
   }
 
   @override
@@ -227,6 +237,110 @@ class FakeOnlineGameRepository implements OnlineGameRepository {
       result: OnlineGameResult.black,
       termination: 'timeout',
     );
+  }
+
+  @override
+  Future<OnlineDrawOffer> offerDraw(String gameId) async {
+    final game = games[gameId];
+    if (game == null ||
+        game.status != OnlineGameStatus.active ||
+        currentUserId == null ||
+        game.colorOf(currentUserId!) == null ||
+        drawOffers[gameId]?.status == OnlineDrawOfferStatus.pending) {
+      throw const OnlineGameRepositoryFailure(
+        message: 'Draw offer could not be sent.',
+      );
+    }
+    final offer = OnlineDrawOffer(
+      id: 'draw-offer-${_drawBackend.nextOfferId++}',
+      gameId: gameId,
+      offeredBy: currentUserId!,
+      status: OnlineDrawOfferStatus.pending,
+      createdAt: DateTime.utc(2026),
+    );
+    drawOffers[gameId] = offer;
+    return offer;
+  }
+
+  @override
+  Future<OnlineGameActionResult> respondToDraw({
+    required String offerId,
+    required bool accept,
+  }) async {
+    OnlineDrawOffer? offer;
+    for (final candidate in drawOffers.values) {
+      if (candidate.id == offerId) {
+        offer = candidate;
+        break;
+      }
+    }
+    if (offer == null ||
+        offer.status != OnlineDrawOfferStatus.pending ||
+        currentUserId == null ||
+        offer.offeredBy == currentUserId) {
+      throw const OnlineGameRepositoryFailure(
+        message: 'Draw offer is no longer available.',
+      );
+    }
+    final game = games[offer.gameId];
+    if (game == null ||
+        game.status != OnlineGameStatus.active ||
+        game.colorOf(currentUserId!) == null) {
+      throw const OnlineGameRepositoryFailure(
+        message: 'You cannot respond to this draw offer.',
+      );
+    }
+    final resolved = OnlineDrawOffer(
+      id: offer.id,
+      gameId: offer.gameId,
+      offeredBy: offer.offeredBy,
+      status: accept
+          ? OnlineDrawOfferStatus.accepted
+          : OnlineDrawOfferStatus.declined,
+      createdAt: offer.createdAt,
+      resolvedAt: DateTime.utc(2026),
+    );
+    drawOffers[offer.gameId] = resolved;
+    if (accept) {
+      games[offer.gameId] = game.copyWith(
+        status: OnlineGameStatus.finished,
+        result: OnlineGameResult.draw,
+        termination: 'agreement',
+        finishedAt: DateTime.utc(2026),
+      );
+    }
+    return OnlineGameActionResult(
+      accepted: true,
+      status: accept ? OnlineGameStatus.finished : OnlineGameStatus.active,
+      result: accept ? OnlineGameResult.draw : null,
+      termination: accept ? 'agreement' : null,
+    );
+  }
+}
+
+class FakeOnlineDrawBackend {
+  // Keep the explicit type name in this fixture constructor.
+  // ignore: unnecessary_type_name_in_constructor
+  FakeOnlineDrawBackend({Map<String, OnlineGame> games = const {}})
+    : games = Map.of(games);
+
+  final Map<String, OnlineGame> games;
+  final Map<String, OnlineDrawOffer> offers = {};
+  int nextOfferId = 1;
+
+  void recordMove(OnlineGame updatedGame, {required DateTime movedAt}) {
+    games[updatedGame.id] = updatedGame;
+    final offer = offers[updatedGame.id];
+    if (offer?.status == OnlineDrawOfferStatus.pending) {
+      offers[updatedGame.id] = OnlineDrawOffer(
+        id: offer!.id,
+        gameId: offer.gameId,
+        offeredBy: offer.offeredBy,
+        status: OnlineDrawOfferStatus.invalidated,
+        createdAt: offer.createdAt,
+        resolvedAt: movedAt,
+      );
+    }
   }
 }
 

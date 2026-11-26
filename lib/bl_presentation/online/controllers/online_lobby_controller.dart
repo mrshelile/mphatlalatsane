@@ -209,18 +209,20 @@ class OnlineLobbyController extends AutoDisposeNotifier<OnlineLobbyState>
     return null;
   }
 
-  Future<OnlineGame?> joinGame(String gameId) async {
-    if (state.isActionLoading) return null;
+  Future<bool> joinGame(String gameId) async {
+    if (state.isActionLoading) return false;
     state = state.copyWith(isActionLoading: true, actionErrorMessage: null);
-    OnlineGame? joinedGame;
+    var succeeded = false;
     try {
-      joinedGame = await _repository.joinGame(gameId);
+      await _repository.joinGame(gameId);
+      final joinedGame = await _repository.getGame(gameId);
       if (!joinedGame.hasOpponent ||
           joinedGame.status != OnlineGameStatus.active) {
         throw const OnlineGameRepositoryFailure(
           message: 'This game is not available.',
         );
       }
+      succeeded = true;
     } on OnlineGameRepositoryFailure catch (failure) {
       if (!_disposed) {
         state = state.copyWith(actionErrorMessage: failure.message);
@@ -232,10 +234,10 @@ class OnlineLobbyController extends AutoDisposeNotifier<OnlineLobbyState>
         );
       }
     } finally {
-      await refresh(preserveActionError: joinedGame == null);
+      await refresh(preserveActionError: !succeeded);
       if (!_disposed) state = state.copyWith(isActionLoading: false);
     }
-    return joinedGame;
+    return succeeded;
   }
 
   Future<bool> cancelGame(String gameId) async {

@@ -1,7 +1,9 @@
+// Unnamed Dart widget constructors must use their class names.
+// ignore_for_file: unnecessary_type_name_in_constructor
+
 import 'dart:async';
 
 import 'package:chess_engine/chess_engine.dart';
-import 'package:core/core.dart';
 import 'package:data_layer/data_layer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,8 +12,8 @@ import 'package:mphatlalatsane/bl_presentation/auth/controllers/auth_controller.
 import 'package:mphatlalatsane/bl_presentation/chess/controllers/chess_state.dart';
 import 'package:mphatlalatsane/bl_presentation/chess/views/partials/chess_board_view.dart';
 import 'package:mphatlalatsane/bl_presentation/chess/views/partials/player_panel.dart';
-import 'package:mphatlalatsane/bl_presentation/online/controllers/online_game_controller.dart';
 import 'package:mphatlalatsane/bl_presentation/online/controllers/online_controller_state.dart';
+import 'package:mphatlalatsane/bl_presentation/online/controllers/online_game_controller.dart';
 import 'package:mphatlalatsane/bl_presentation/online/controllers/online_providers.dart';
 
 class OnlineGameScreen extends ConsumerStatefulWidget {
@@ -25,6 +27,7 @@ class OnlineGameScreen extends ConsumerStatefulWidget {
 
 class _OnlineGameScreenState extends ConsumerState<OnlineGameScreen> {
   int? _selected;
+  bool _backFlowInProgress = false;
   Map<String, OnlinePlayerSummary> _players =
       const <String, OnlinePlayerSummary>{};
 
@@ -61,7 +64,7 @@ class _OnlineGameScreenState extends ConsumerState<OnlineGameScreen> {
     return PopScope<void>(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) unawaited(_confirmResign(context));
+        if (!didPop) unawaited(_handleBack(context));
       },
       child: Scaffold(
         appBar: AppBar(
@@ -69,7 +72,7 @@ class _OnlineGameScreenState extends ConsumerState<OnlineGameScreen> {
           leading: IconButton(
             icon: const Icon(Icons.arrow_back),
             tooltip: 'Back',
-            onPressed: () => unawaited(_confirmResign(context)),
+            onPressed: () => unawaited(_handleBack(context)),
           ),
         ),
         body: _body(context, state, game, userId),
@@ -84,7 +87,7 @@ class _OnlineGameScreenState extends ConsumerState<OnlineGameScreen> {
     String? userId,
   ) {
     if (state.phase == OnlineGamePhase.loading) {
-      return const Center(child: CircularProgressIndicator());
+      return const SizedBox.expand();
     }
     if (game == null) {
       return Center(
@@ -120,7 +123,9 @@ class _OnlineGameScreenState extends ConsumerState<OnlineGameScreen> {
       timeControlSeconds: game.baseSeconds,
       whiteSeconds: ((clock?.whiteMs ?? game.effectiveWhiteMs) / 1000).ceil(),
       blackSeconds: ((clock?.blackMs ?? game.effectiveBlackMs) / 1000).ceil(),
-      outcome: game.status == OnlineGameStatus.finished
+      outcome: game.termination == 'agreement'
+          ? GameOutcome.drawAgreed
+          : game.termination == 'resignation'
           ? GameOutcome.resignation
           : GameOutcome.ongoing,
     );
@@ -149,6 +154,10 @@ class _OnlineGameScreenState extends ConsumerState<OnlineGameScreen> {
                   '${myColor == null ? '' : '  |  You: ${myColor.name}'}',
                   textAlign: TextAlign.center,
                 ),
+                if (state.drawOffer case final drawOffer?) ...[
+                  const SizedBox(height: 8),
+                  _drawOfferControls(context, state, drawOffer, userId, game),
+                ],
                 if (state.errorMessage != null) ...[
                   const SizedBox(height: 6),
                   Text(
@@ -191,17 +200,34 @@ class _OnlineGameScreenState extends ConsumerState<OnlineGameScreen> {
                   captured: const [],
                 ),
                 const SizedBox(height: 8),
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton.icon(
-                    onPressed:
-                        state.isActionInFlight ||
-                            game.status != OnlineGameStatus.active
-                        ? null
-                        : () => unawaited(_confirmResign(context)),
-                    icon: const Icon(Icons.flag_outlined),
-                    label: const Text('Resign'),
-                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed:
+                            state.isActionInFlight ||
+                                game.status != OnlineGameStatus.active ||
+                                state.drawOffer?.status ==
+                                    OnlineDrawOfferStatus.pending
+                            ? null
+                            : () => unawaited(_offerDraw()),
+                        icon: const Icon(Icons.handshake_outlined),
+                        label: const Text('Offer draw'),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed:
+                            state.isActionInFlight ||
+                                game.status != OnlineGameStatus.active
+                            ? null
+                            : () => unawaited(_handleBack(context)),
+                        icon: const Icon(Icons.flag_outlined),
+                        label: const Text('Resign'),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             );
@@ -209,6 +235,74 @@ class _OnlineGameScreenState extends ConsumerState<OnlineGameScreen> {
         ),
       ),
     );
+  }
+
+  Widget _drawOfferControls(
+    BuildContext context,
+    OnlineGameState state,
+    OnlineDrawOffer offer,
+    String? userId,
+    OnlineGame game,
+  ) {
+    if (userId == null || game.colorOf(userId) == null) {
+      return const SizedBox.shrink();
+    }
+    final isMyOffer = offer.offeredBy == userId;
+    if (offer.status == OnlineDrawOfferStatus.pending) {
+      if (isMyOffer) {
+        return const Text(
+          'Draw offered. Waiting for your opponent to respond.',
+          textAlign: TextAlign.center,
+        );
+      }
+      if (game.status != OnlineGameStatus.active) {
+        return const SizedBox.shrink();
+      }
+      return Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Expanded(child: Text('Your opponent offers a draw.')),
+          TextButton(
+            onPressed: state.isActionInFlight
+                ? null
+                : () => unawaited(_respondToDraw(accept: false)),
+            child: const Text('Decline'),
+          ),
+          FilledButton(
+            onPressed: state.isActionInFlight
+                ? null
+                : () => unawaited(_respondToDraw(accept: true)),
+            child: const Text('Accept'),
+          ),
+        ],
+      );
+    }
+
+    if (offer.status == OnlineDrawOfferStatus.declined && isMyOffer) {
+      return const Text(
+        'Your draw offer was declined.',
+        textAlign: TextAlign.center,
+      );
+    }
+    if (offer.status == OnlineDrawOfferStatus.invalidated && isMyOffer) {
+      return const Text(
+        'The draw offer expired after a move.',
+        textAlign: TextAlign.center,
+      );
+    }
+    return const SizedBox.shrink();
+  }
+
+  Future<void> _offerDraw() async {
+    await ref
+        .read(onlineGameControllerProvider(widget.gameId).notifier)
+        .offerDraw();
+  }
+
+  Future<void> _respondToDraw({required bool accept}) async {
+    await ref
+        .read(onlineGameControllerProvider(widget.gameId).notifier)
+        .respondToDraw(accept: accept);
   }
 
   void _onSquareTap(int square) {
@@ -274,13 +368,52 @@ class _OnlineGameScreenState extends ConsumerState<OnlineGameScreen> {
     await _submit(move);
   }
 
-  Future<void> _confirmResign(BuildContext context) async {
-    final gameState = ref.read(onlineGameControllerProvider(widget.gameId));
-    if (gameState.phase != OnlineGamePhase.active ||
-        gameState.isActionInFlight) {
-      return;
-    }
+  Future<void> _handleBack(BuildContext context) async {
+    if (_backFlowInProgress) return;
+    _backFlowInProgress = true;
+    try {
+      final controller = ref.read(
+        onlineGameControllerProvider(widget.gameId).notifier,
+      );
+      var gameState = ref.read(onlineGameControllerProvider(widget.gameId));
+      if (gameState.isActionInFlight) {
+        _showMessage(context, 'Please wait for the current action to finish.');
+        return;
+      }
 
+      if (gameState.game == null ||
+          gameState.phase == OnlineGamePhase.loading ||
+          gameState.phase == OnlineGamePhase.reconnecting ||
+          gameState.phase == OnlineGamePhase.error) {
+        final loaded = await controller.refresh();
+        if (!context.mounted) return;
+        gameState = ref.read(onlineGameControllerProvider(widget.gameId));
+        if (!loaded || gameState.game == null) {
+          _showMessage(
+            context,
+            gameState.errorMessage ??
+                'The game status could not be checked. Please retry.',
+          );
+          return;
+        }
+      }
+
+      if (gameState.game?.status != OnlineGameStatus.active) {
+        context.go('/online');
+        return;
+      }
+      if (gameState.phase != OnlineGamePhase.active) {
+        _showMessage(context, 'The game is reconnecting. Please retry.');
+        return;
+      }
+
+      await _confirmResignation(context);
+    } finally {
+      _backFlowInProgress = false;
+    }
+  }
+
+  Future<void> _confirmResignation(BuildContext context) async {
     final choice = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
@@ -302,28 +435,43 @@ class _OnlineGameScreenState extends ConsumerState<OnlineGameScreen> {
         ],
       ),
     );
-    if (choice != true || !mounted) return;
+    if (choice != true || !context.mounted) return;
 
     final resigned = await ref
         .read(onlineGameControllerProvider(widget.gameId).notifier)
         .resign();
     if (!resigned) {
-      if (!mounted) return;
+      if (!context.mounted) return;
       final message = ref
           .read(onlineGameControllerProvider(widget.gameId))
           .errorMessage;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message ?? 'The game could not be resigned.')),
-      );
+      _showMessage(context, message ?? 'The game could not be resigned.');
       return;
     }
-    if (mounted) context.go('/online');
+    if (context.mounted) context.go('/online');
   }
 
-  String _statusText(OnlineGame game) => switch (game.status) {
-    OnlineGameStatus.waiting => 'Waiting for opponent',
-    OnlineGameStatus.active => 'Active',
-    OnlineGameStatus.finished => 'Finished',
-    OnlineGameStatus.aborted => 'Aborted',
-  };
+  void _showMessage(BuildContext context, String message) {
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  String _statusText(OnlineGame game) {
+    if (game.status == OnlineGameStatus.finished) {
+      if (game.termination == 'agreement') return 'Draw by agreement';
+      return switch (game.result) {
+        OnlineGameResult.white => 'White won',
+        OnlineGameResult.black => 'Black won',
+        OnlineGameResult.draw => 'Draw',
+        null => 'Finished',
+      };
+    }
+    return switch (game.status) {
+      OnlineGameStatus.waiting => 'Waiting for opponent',
+      OnlineGameStatus.active => 'Active',
+      OnlineGameStatus.finished => 'Finished',
+      OnlineGameStatus.aborted => 'Aborted',
+    };
+  }
 }

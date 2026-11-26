@@ -13,6 +13,26 @@ enum OnlineGameTurn { white, black }
 
 enum OnlineGameResult { white, black, draw }
 
+enum OnlineDrawOfferStatus { pending, accepted, declined, invalidated }
+
+class OnlineDrawOffer {
+  const OnlineDrawOffer({
+    required this.id,
+    required this.gameId,
+    required this.offeredBy,
+    required this.status,
+    required this.createdAt,
+    this.resolvedAt,
+  });
+
+  final String id;
+  final String gameId;
+  final String offeredBy;
+  final OnlineDrawOfferStatus status;
+  final DateTime createdAt;
+  final DateTime? resolvedAt;
+}
+
 @freezed
 abstract class OnlineGame with _$OnlineGame {
   const factory OnlineGame({

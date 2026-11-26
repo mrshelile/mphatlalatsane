@@ -39,6 +39,7 @@ abstract class OnlineGameState with _$OnlineGameState {
     @Default(OnlineGamePhase.loading) OnlineGamePhase phase,
     OnlineGame? game,
     @Default(<OnlineGameMove>[]) List<OnlineGameMove> moves,
+    OnlineDrawOffer? drawOffer,
     Position? confirmedPosition,
     Position? displayPosition,
     OnlineClockReading? clock,
