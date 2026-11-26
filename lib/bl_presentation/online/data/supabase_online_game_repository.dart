@@ -22,6 +22,63 @@ const _genericMessage = 'The game could not be loaded. Please try again.';
 const _actionRejectedMessage =
     'Your action was rejected. Refresh the game and try again.';
 
+String onlineGameColorRpcValue(OnlineGameColor color) => switch (color) {
+  OnlineGameColor.white => 'white',
+  OnlineGameColor.black => 'black',
+  OnlineGameColor.random => 'random',
+};
+
+OnlineGameRepositoryFailure onlineGameFailureForPostgrestError({
+  required String? code,
+  required String message,
+  required String operation,
+}) {
+  final normalized = message.toLowerCase().replaceAll('_', ' ').trim();
+  final String mappedMessage;
+  if (code == '28000' || normalized.contains('authentication required')) {
+    mappedMessage = 'Please sign in again.';
+  } else if (code == '22023' || normalized.contains('invalid time control')) {
+    mappedMessage = 'Invalid time control.';
+  } else if (normalized.contains('profile') &&
+          (normalized.contains('missing') ||
+              normalized.contains('not found') ||
+              normalized.contains('required')) ||
+      (operation == 'create_game RPC' || operation == 'join_game RPC') &&
+          code == '23503') {
+    mappedMessage = 'Please complete your profile before playing online.';
+  } else if (operation == 'create_game RPC' && code == '23514') {
+    mappedMessage = 'Invalid time control.';
+  } else if (((normalized.contains('waiting game') ||
+              normalized.contains('open game')) &&
+          (normalized.contains('already') || normalized.contains('open'))) ||
+      operation == 'create_game RPC' && code == '23505') {
+    mappedMessage = 'You already have a waiting game.';
+  } else if (code == '42501' ||
+      normalized.contains('permission denied') ||
+      normalized.contains('not permitted')) {
+    mappedMessage = 'You cannot perform this action.';
+  } else if (code == 'PGRST202' ||
+      code == '42883' ||
+      normalized.contains('schema cache') ||
+      normalized.contains('could not find the function')) {
+    mappedMessage = 'Online gaming is temporarily unavailable.';
+  } else if (operation == 'join_game RPC' &&
+      (normalized.contains('not waiting') ||
+          normalized.contains('not available') ||
+          normalized.contains('already has') ||
+          normalized.contains('game is active'))) {
+    mappedMessage = 'This game is no longer available.';
+  } else if (normalized.contains('expired')) {
+    mappedMessage = 'This game has expired.';
+  } else if (normalized.contains('cancelled') ||
+      normalized.contains('canceled')) {
+    mappedMessage = 'This game has already been canceled.';
+  } else {
+    mappedMessage = _genericMessage;
+  }
+  return OnlineGameRepositoryFailure(message: mappedMessage);
+}
+
 OnlineGameConnectionStatus onlineGameConnectionStatusFor(
   RealtimeSubscribeStatus status,
 ) => switch (status) {
@@ -156,6 +213,24 @@ class SupabaseOnlineGameRepository implements OnlineGameRepository {
       });
 
   @override
+  Future<List<OnlineGame>> getMyActiveGames() =>
+      _guard('get active games', () async {
+        final userId = _client.auth.currentUser?.id;
+        if (userId == null) return const <OnlineGame>[];
+        final rows = await _client
+            .from('games')
+            .select(_gameSelectColumns)
+            .eq('status', 'active')
+            .or('white_id.eq.$userId,black_id.eq.$userId')
+            .order('started_at', ascending: false);
+        return (rows as List)
+            .map(
+              (row) => onlineGameFromRow(Map<String, dynamic>.from(row as Map)),
+            )
+            .toList();
+      });
+
+  @override
   Future<Map<String, OnlinePlayerSummary>> getPlayersByIds(
     Iterable<String> userIds,
   ) => _guard('get player summaries', () async {
@@ -251,7 +326,7 @@ class SupabaseOnlineGameRepository implements OnlineGameRepository {
     return await _client.rpc<String>(
       'create_game',
       params: {
-        'p_color': color.name,
+        'p_color': onlineGameColorRpcValue(color),
         'p_base_seconds': baseSeconds,
         'p_increment_seconds': incrementSeconds,
       },
@@ -259,9 +334,19 @@ class SupabaseOnlineGameRepository implements OnlineGameRepository {
   });
 
   @override
-  Future<void> joinGame(String gameId) => _guard('join_game RPC', () async {
-    await _client.rpc<void>('join_game', params: {'p_game_id': gameId});
-  });
+  Future<OnlineGame> joinGame(String gameId) =>
+      _guard('join_game RPC', () async {
+        await _client.rpc<void>('join_game', params: {'p_game_id': gameId});
+        final row = await _client
+            .from('games')
+            .select(_gameSelectColumns)
+            .eq('id', gameId)
+            .maybeSingle();
+        if (row == null) {
+          throw const OnlineGameRepositoryFailure(message: _notFoundMessage);
+        }
+        return onlineGameFromRow(row);
+      });
 
   @override
   Future<void> cancelGame(String gameId) => _guard('cancel_game RPC', () async {
@@ -295,8 +380,36 @@ class SupabaseOnlineGameRepository implements OnlineGameRepository {
   });
 
   @override
-  Future<OnlineGameActionResult> resign(String gameId) =>
-      _invokeAction({'action': 'resign', 'gameId': gameId});
+  Future<OnlineGameActionResult> resign(String gameId) async {
+    try {
+      final data = await _guard('resign_game RPC', () async {
+        return await _client.rpc<dynamic>(
+          'resign_game',
+          params: {'p_game_id': gameId},
+        );
+      });
+      if (data is Map) {
+        final json = Map<String, dynamic>.from(data);
+        return onlineGameActionResultFromJson(json);
+      }
+      final game = await getGame(gameId);
+      return OnlineGameActionResult(
+        accepted: true,
+        status: game.status,
+        result: game.result,
+        termination: game.termination,
+        whiteMs: game.whiteMs,
+        blackMs: game.blackMs,
+      );
+    } on PostgrestException catch (error) {
+      if (error.code == 'PGRST202' ||
+          error.code == '42883' ||
+          error.message.toLowerCase().contains('could not find the function')) {
+        return await _invokeAction({'action': 'resign', 'gameId': gameId});
+      }
+      rethrow;
+    }
+  }
 
   @override
   Future<OnlineGameActionResult> claimTimeout(String gameId) =>
@@ -408,7 +521,11 @@ class SupabaseOnlineGameRepository implements OnlineGameRepository {
       throw onlineGameFailureForFunctionException(error);
     } on PostgrestException catch (error, stackTrace) {
       _logOnlineRepositoryError(operation, error, stackTrace);
-      throw const OnlineGameRepositoryFailure(message: _genericMessage);
+      throw onlineGameFailureForPostgrestError(
+        code: error.code,
+        message: error.message,
+        operation: operation,
+      );
     } on Object catch (error, stackTrace) {
       _logOnlineRepositoryError(operation, error, stackTrace);
       rethrow;
@@ -427,8 +544,6 @@ void _logOnlineRepositoryError(
     PostgrestException() => [
       'code=${_safeDiagnosticText(error.code)}',
       'message=${_safeDiagnosticText(error.message)}',
-      'details=${_safeDiagnosticText(error.details)}',
-      'hint=${_safeDiagnosticText(error.hint)}',
     ].join(', '),
     FunctionException() =>
       'status=${error.status}, response=${_safeFunctionDetails(error.details)}',

@@ -23,11 +23,34 @@ class OnlineLobbyScreen extends ConsumerStatefulWidget {
 class _OnlineLobbyScreenState extends ConsumerState<OnlineLobbyScreen> {
   OnlineGameColor _color = OnlineGameColor.random;
   _TimeControl _timeControl = _timeControls.first;
+  String? _createdGameId;
 
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(onlineLobbyControllerProvider);
     final l10n = context.l10n;
+    ref.listen(onlineLobbyControllerProvider, (previous, next) {
+      final gameId = _createdGameId;
+      if (gameId == null) return;
+      OnlineGame? activeGame;
+      for (final game in next.myActiveGames) {
+        if (game.id == gameId) {
+          activeGame = game;
+          break;
+        }
+      }
+      if (activeGame != null && mounted) {
+        setState(() => _createdGameId = null);
+        unawaited(context.push(AppRoutes.onlineGamePath(gameId)));
+        return;
+      }
+      final wasWaiting =
+          previous?.myWaitingGames.any((game) => game.id == gameId) ?? false;
+      final isWaiting = next.myWaitingGames.any((game) => game.id == gameId);
+      if (wasWaiting && !isWaiting && mounted) {
+        setState(() => _createdGameId = null);
+      }
+    });
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.onlineLobbyTitle)),
@@ -44,6 +67,10 @@ class _OnlineLobbyScreenState extends ConsumerState<OnlineLobbyScreen> {
             ),
             const SizedBox(height: 16),
             _createGameCard(context, state),
+            if (_createdGameId != null) ...[
+              const SizedBox(height: 12),
+              _createdGameCard(state),
+            ],
             if (state.actionErrorMessage case final message?) ...[
               const SizedBox(height: 12),
               _InlineMessage(message: message, isError: true),
@@ -75,13 +102,14 @@ class _OnlineLobbyScreenState extends ConsumerState<OnlineLobbyScreen> {
                 isWaitingList: false,
               ),
               const SizedBox(height: 16),
-              _gameSection(
-                title: l10n.onlineMyWaitingGames,
-                games: state.myWaitingGames,
-                emptyMessage: l10n.onlineNoWaitingGames,
-                state: state,
-                isWaitingList: true,
-              ),
+              if (_createdGameId == null)
+                _gameSection(
+                  title: l10n.onlineMyWaitingGames,
+                  games: state.myWaitingGames,
+                  emptyMessage: l10n.onlineNoWaitingGames,
+                  state: state,
+                  isWaitingList: true,
+                ),
             ],
           ],
         ),
@@ -165,8 +193,51 @@ class _OnlineLobbyScreenState extends ConsumerState<OnlineLobbyScreen> {
           incrementSeconds: _timeControl.incrementSeconds,
         );
     if (id != null && mounted) {
-      await context.push(AppRoutes.onlineGamePath(id));
+      setState(() => _createdGameId = id);
     }
+  }
+
+  Widget _createdGameCard(OnlineLobbyState state) {
+    final gameId = _createdGameId!;
+    OnlineGame? createdGame;
+    for (final game in state.myWaitingGames) {
+      if (game.id == gameId) {
+        createdGame = game;
+        break;
+      }
+    }
+
+    final creatorColor = createdGame?.whiteId != null
+        ? context.l10n.whiteSide
+        : createdGame?.blackId != null
+        ? context.l10n.blackSide
+        : switch (_color) {
+            OnlineGameColor.white => context.l10n.whiteSide,
+            OnlineGameColor.black => context.l10n.blackSide,
+            OnlineGameColor.random => context.l10n.onlineRandomColor,
+          };
+
+    return MphCard(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Game created! Waiting for an opponent.',
+            style: Theme.of(context).textTheme.titleSmall
+                ?.copyWith(fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 6),
+          Text('${context.l10n.timeControl}: ${_timeControl.label}'),
+          Text('Your color: $creatorColor'),
+          const SizedBox(height: 10),
+          OutlinedButton(
+            onPressed: state.isActionLoading ? null : () => _cancelGame(gameId),
+            child: Text(context.l10n.onlineCancelGame),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _gameSection({
@@ -257,13 +328,18 @@ class _OnlineLobbyScreenState extends ConsumerState<OnlineLobbyScreen> {
     final joined = await ref
         .read(onlineLobbyControllerProvider.notifier)
         .joinGame(gameId);
-    if (joined && mounted) {
+    if (joined != null && mounted) {
       await context.push(AppRoutes.onlineGamePath(gameId));
     }
   }
 
   Future<void> _cancelGame(String gameId) async {
-    await ref.read(onlineLobbyControllerProvider.notifier).cancelGame(gameId);
+    final cancelled = await ref
+        .read(onlineLobbyControllerProvider.notifier)
+        .cancelGame(gameId);
+    if (cancelled && mounted && _createdGameId == gameId) {
+      setState(() => _createdGameId = null);
+    }
   }
 }
 

@@ -35,7 +35,9 @@ void main() {
     expect(find.text('Online chess'), findsOneWidget);
   });
 
-  testWidgets('creating a game navigates to its game route', (tester) async {
+  testWidgets('creation shows a friendly message without exposing its UUID', (
+    tester,
+  ) async {
     final repository = FakeOnlineGameRepository();
     final router = _router();
     addTearDown(router.dispose);
@@ -45,7 +47,12 @@ void main() {
     await tester.tap(find.byType(BlanketButton));
     await tester.pumpAndSettle();
 
-    expect(find.text('Game room: created-game'), findsOneWidget);
+    expect(find.text('Game created! Waiting for an opponent.'), findsOneWidget);
+    expect(find.text('Time control: 3+2'), findsOneWidget);
+    expect(find.text('Your color: Random'), findsOneWidget);
+    expect(find.text('created-game'), findsNothing);
+    expect(find.text('Game room: created-game'), findsNothing);
+    expect(find.text('Cancel game'), findsOneWidget);
     expect(repository.createGameCalls, 1);
   });
 }

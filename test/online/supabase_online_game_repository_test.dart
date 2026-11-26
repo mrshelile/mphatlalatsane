@@ -4,6 +4,44 @@ import 'package:mphatlalatsane/bl_presentation/online/data/supabase_online_game_
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 void main() {
+  test('maps all creator color selections to RPC values', () {
+    expect(onlineGameColorRpcValue(OnlineGameColor.white), 'white');
+    expect(onlineGameColorRpcValue(OnlineGameColor.black), 'black');
+    expect(onlineGameColorRpcValue(OnlineGameColor.random), 'random');
+  });
+
+  test('maps lobby RPC failures to user-safe messages', () {
+    final cases = {
+      ('22023', 'Invalid time control'): 'Invalid time control.',
+      ('23514', 'Check constraint failed'): 'Invalid time control.',
+      ('P0001', 'Profile is missing'):
+          'Please complete your profile before playing online.',
+      ('23503', 'Foreign key constraint failed'):
+          'Please complete your profile before playing online.',
+      ('P0001', 'You already have a waiting game.'):
+          'You already have a waiting game.',
+      ('28000', 'Authentication required'): 'Please sign in again.',
+      ('42501', 'Permission denied'): 'You cannot perform this action.',
+      ('PGRST202', 'Function not found in schema cache'):
+          'Online gaming is temporarily unavailable.',
+      ('P0001', 'This game has expired.'): 'This game has expired.',
+      ('P0001', 'Game already canceled'):
+          'This game has already been canceled.',
+    };
+
+    for (final entry in cases.entries) {
+      expect(
+        onlineGameFailureForPostgrestError(
+          code: entry.key.$1,
+          message: entry.key.$2,
+          operation: 'create_game RPC',
+        ).message,
+        entry.value,
+        reason: entry.key.toString(),
+      );
+    }
+  });
+
   test('parses a waiting game with only white_id set', () {
     final game = onlineGameFromRow(_gameRow(whiteId: 'white-player'));
 

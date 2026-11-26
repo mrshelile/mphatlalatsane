@@ -9,6 +9,8 @@ part 'online_game_repository.freezed.dart';
 abstract interface class OnlineGameRepository {
   Future<List<OnlineGame>> getWaitingGames();
 
+  Future<List<OnlineGame>> getMyActiveGames();
+
   /// Fetches the requested profiles together so lobby rows do not cause N+1
   /// profile queries. Missing or inaccessible profiles are omitted.
   Future<Map<String, OnlinePlayerSummary>> getPlayersByIds(
@@ -33,7 +35,7 @@ abstract interface class OnlineGameRepository {
     required int incrementSeconds,
   });
 
-  Future<void> joinGame(String gameId);
+  Future<OnlineGame> joinGame(String gameId);
 
   Future<void> cancelGame(String gameId);
 

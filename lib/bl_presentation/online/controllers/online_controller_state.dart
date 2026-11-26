@@ -25,6 +25,7 @@ abstract class OnlineLobbyState with _$OnlineLobbyState {
     @Default(false) bool isActionLoading,
     @Default(<OnlineGame>[]) List<OnlineGame> openGames,
     @Default(<OnlineGame>[]) List<OnlineGame> myWaitingGames,
+    @Default(<OnlineGame>[]) List<OnlineGame> myActiveGames,
     @Default(<String, OnlinePlayerSummary>{})
     Map<String, OnlinePlayerSummary> playersById,
     String? errorMessage,

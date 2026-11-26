@@ -119,6 +119,56 @@ void main() {
         'This game is not available.',
       );
     });
+
+    test(
+      'does not request a second waiting game for the current user',
+      () async {
+        final auth = _auth(userId: 'player-1');
+        final repository = FakeOnlineGameRepository(
+          games: {
+            'waiting': _game(
+              id: 'waiting',
+              whiteId: 'player-1',
+              blackId: null,
+              status: OnlineGameStatus.waiting,
+              ply: 0,
+              fen: _startingFen,
+            ),
+          },
+        );
+        final container = _container(repository, auth);
+        final subscription = container.listen(
+          onlineLobbyControllerProvider,
+          (_, _) {},
+        );
+        addTearDown(() async {
+          subscription.close();
+          container.dispose();
+          await auth.dispose();
+        });
+
+        await _waitUntil(
+          () => container
+              .read(onlineLobbyControllerProvider)
+              .myWaitingGames
+              .isNotEmpty,
+        );
+        final gameId = await container
+            .read(onlineLobbyControllerProvider.notifier)
+            .createGame(
+              color: OnlineGameColor.random,
+              baseSeconds: 180,
+              incrementSeconds: 2,
+            );
+
+        expect(gameId, isNull);
+        expect(repository.createGameCalls, 0);
+        expect(
+          container.read(onlineLobbyControllerProvider).actionErrorMessage,
+          'You already have a waiting game.',
+        );
+      },
+    );
   });
 
   group('OnlineGameController', () {

@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$OnlineLobbyState {
 
- bool get isLoading; bool get isActionLoading; List<OnlineGame> get openGames; List<OnlineGame> get myWaitingGames; Map<String, OnlinePlayerSummary> get playersById; String? get errorMessage; String? get actionErrorMessage;
+ bool get isLoading; bool get isActionLoading; List<OnlineGame> get openGames; List<OnlineGame> get myWaitingGames; List<OnlineGame> get myActiveGames; Map<String, OnlinePlayerSummary> get playersById; String? get errorMessage; String? get actionErrorMessage;
 /// Create a copy of OnlineLobbyState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $OnlineLobbyStateCopyWith<OnlineLobbyState> get copyWith => _$OnlineLobbyStateCo
 @override
 bool operator ==(Object other) {
   final _this = this as OnlineLobbyState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OnlineLobbyState&&(identical(other.isLoading, _this.isLoading) || other.isLoading == _this.isLoading)&&(identical(other.isActionLoading, _this.isActionLoading) || other.isActionLoading == _this.isActionLoading)&&const DeepCollectionEquality().equals(other.openGames, _this.openGames)&&const DeepCollectionEquality().equals(other.myWaitingGames, _this.myWaitingGames)&&const DeepCollectionEquality().equals(other.playersById, _this.playersById)&&(identical(other.errorMessage, _this.errorMessage) || other.errorMessage == _this.errorMessage)&&(identical(other.actionErrorMessage, _this.actionErrorMessage) || other.actionErrorMessage == _this.actionErrorMessage));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is OnlineLobbyState&&(identical(other.isLoading, _this.isLoading) || other.isLoading == _this.isLoading)&&(identical(other.isActionLoading, _this.isActionLoading) || other.isActionLoading == _this.isActionLoading)&&const DeepCollectionEquality().equals(other.openGames, _this.openGames)&&const DeepCollectionEquality().equals(other.myWaitingGames, _this.myWaitingGames)&&const DeepCollectionEquality().equals(other.myActiveGames, _this.myActiveGames)&&const DeepCollectionEquality().equals(other.playersById, _this.playersById)&&(identical(other.errorMessage, _this.errorMessage) || other.errorMessage == _this.errorMessage)&&(identical(other.actionErrorMessage, _this.actionErrorMessage) || other.actionErrorMessage == _this.actionErrorMessage));
 }
 
 
 @override
 int get hashCode {
   final _this = this as OnlineLobbyState;
-  return Object.hash(runtimeType,_this.isLoading,_this.isActionLoading,const DeepCollectionEquality().hash(_this.openGames),const DeepCollectionEquality().hash(_this.myWaitingGames),const DeepCollectionEquality().hash(_this.playersById),_this.errorMessage,_this.actionErrorMessage);
+  return Object.hash(runtimeType,_this.isLoading,_this.isActionLoading,const DeepCollectionEquality().hash(_this.openGames),const DeepCollectionEquality().hash(_this.myWaitingGames),const DeepCollectionEquality().hash(_this.myActiveGames),const DeepCollectionEquality().hash(_this.playersById),_this.errorMessage,_this.actionErrorMessage);
 }
 
 @override
 String toString() {
   final _this = this as OnlineLobbyState;
-  return 'OnlineLobbyState(isLoading: ${_this.isLoading}, isActionLoading: ${_this.isActionLoading}, openGames: ${_this.openGames}, myWaitingGames: ${_this.myWaitingGames}, playersById: ${_this.playersById}, errorMessage: ${_this.errorMessage}, actionErrorMessage: ${_this.actionErrorMessage})';
+  return 'OnlineLobbyState(isLoading: ${_this.isLoading}, isActionLoading: ${_this.isActionLoading}, openGames: ${_this.openGames}, myWaitingGames: ${_this.myWaitingGames}, myActiveGames: ${_this.myActiveGames}, playersById: ${_this.playersById}, errorMessage: ${_this.errorMessage}, actionErrorMessage: ${_this.actionErrorMessage})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $OnlineLobbyStateCopyWith<$Res>  {
   factory $OnlineLobbyStateCopyWith(OnlineLobbyState value, $Res Function(OnlineLobbyState) _then) = _$OnlineLobbyStateCopyWithImpl;
 @useResult
 $Res call({
- bool isLoading, bool isActionLoading, List<OnlineGame> openGames, List<OnlineGame> myWaitingGames, Map<String, OnlinePlayerSummary> playersById, String? errorMessage, String? actionErrorMessage
+ bool isLoading, bool isActionLoading, List<OnlineGame> openGames, List<OnlineGame> myWaitingGames, List<OnlineGame> myActiveGames, Map<String, OnlinePlayerSummary> playersById, String? errorMessage, String? actionErrorMessage
 });
 
 
@@ -68,12 +68,13 @@ class _$OnlineLobbyStateCopyWithImpl<$Res>
 
 /// Create a copy of OnlineLobbyState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? isLoading = null,Object? isActionLoading = null,Object? openGames = null,Object? myWaitingGames = null,Object? playersById = null,Object? errorMessage = freezed,Object? actionErrorMessage = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? isLoading = null,Object? isActionLoading = null,Object? openGames = null,Object? myWaitingGames = null,Object? myActiveGames = null,Object? playersById = null,Object? errorMessage = freezed,Object? actionErrorMessage = freezed,}) {
   return _then(OnlineLobbyState(
 isLoading: null == isLoading ? _self.isLoading : isLoading // ignore: cast_nullable_to_non_nullable
 as bool,isActionLoading: null == isActionLoading ? _self.isActionLoading : isActionLoading // ignore: cast_nullable_to_non_nullable
 as bool,openGames: null == openGames ? _self.openGames : openGames // ignore: cast_nullable_to_non_nullable
 as List<OnlineGame>,myWaitingGames: null == myWaitingGames ? _self.myWaitingGames : myWaitingGames // ignore: cast_nullable_to_non_nullable
+as List<OnlineGame>,myActiveGames: null == myActiveGames ? _self.myActiveGames : myActiveGames // ignore: cast_nullable_to_non_nullable
 as List<OnlineGame>,playersById: null == playersById ? _self.playersById : playersById // ignore: cast_nullable_to_non_nullable
 as Map<String, OnlinePlayerSummary>,errorMessage: freezed == errorMessage ? _self.errorMessage : errorMessage // ignore: cast_nullable_to_non_nullable
 as String?,actionErrorMessage: freezed == actionErrorMessage ? _self.actionErrorMessage : actionErrorMessage // ignore: cast_nullable_to_non_nullable
@@ -162,10 +163,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool isLoading,  bool isActionLoading,  List<OnlineGame> openGames,  List<OnlineGame> myWaitingGames,  Map<String, OnlinePlayerSummary> playersById,  String? errorMessage,  String? actionErrorMessage)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool isLoading,  bool isActionLoading,  List<OnlineGame> openGames,  List<OnlineGame> myWaitingGames,  List<OnlineGame> myActiveGames,  Map<String, OnlinePlayerSummary> playersById,  String? errorMessage,  String? actionErrorMessage)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _OnlineLobbyState() when $default != null:
-return $default(_that.isLoading,_that.isActionLoading,_that.openGames,_that.myWaitingGames,_that.playersById,_that.errorMessage,_that.actionErrorMessage);case _:
+return $default(_that.isLoading,_that.isActionLoading,_that.openGames,_that.myWaitingGames,_that.myActiveGames,_that.playersById,_that.errorMessage,_that.actionErrorMessage);case _:
   return orElse();
 
 }
@@ -183,10 +184,10 @@ return $default(_that.isLoading,_that.isActionLoading,_that.openGames,_that.myWa
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool isLoading,  bool isActionLoading,  List<OnlineGame> openGames,  List<OnlineGame> myWaitingGames,  Map<String, OnlinePlayerSummary> playersById,  String? errorMessage,  String? actionErrorMessage)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool isLoading,  bool isActionLoading,  List<OnlineGame> openGames,  List<OnlineGame> myWaitingGames,  List<OnlineGame> myActiveGames,  Map<String, OnlinePlayerSummary> playersById,  String? errorMessage,  String? actionErrorMessage)  $default,) {final _that = this;
 switch (_that) {
 case _OnlineLobbyState():
-return $default(_that.isLoading,_that.isActionLoading,_that.openGames,_that.myWaitingGames,_that.playersById,_that.errorMessage,_that.actionErrorMessage);case _:
+return $default(_that.isLoading,_that.isActionLoading,_that.openGames,_that.myWaitingGames,_that.myActiveGames,_that.playersById,_that.errorMessage,_that.actionErrorMessage);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -203,10 +204,10 @@ return $default(_that.isLoading,_that.isActionLoading,_that.openGames,_that.myWa
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool isLoading,  bool isActionLoading,  List<OnlineGame> openGames,  List<OnlineGame> myWaitingGames,  Map<String, OnlinePlayerSummary> playersById,  String? errorMessage,  String? actionErrorMessage)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool isLoading,  bool isActionLoading,  List<OnlineGame> openGames,  List<OnlineGame> myWaitingGames,  List<OnlineGame> myActiveGames,  Map<String, OnlinePlayerSummary> playersById,  String? errorMessage,  String? actionErrorMessage)?  $default,) {final _that = this;
 switch (_that) {
 case _OnlineLobbyState() when $default != null:
-return $default(_that.isLoading,_that.isActionLoading,_that.openGames,_that.myWaitingGames,_that.playersById,_that.errorMessage,_that.actionErrorMessage);case _:
+return $default(_that.isLoading,_that.isActionLoading,_that.openGames,_that.myWaitingGames,_that.myActiveGames,_that.playersById,_that.errorMessage,_that.actionErrorMessage);case _:
   return null;
 
 }
@@ -218,7 +219,7 @@ return $default(_that.isLoading,_that.isActionLoading,_that.openGames,_that.myWa
 
 
 class _OnlineLobbyState implements OnlineLobbyState {
-  const _OnlineLobbyState({this.isLoading = false, this.isActionLoading = false,  List<OnlineGame> openGames = const <OnlineGame>[],  List<OnlineGame> myWaitingGames = const <OnlineGame>[],  Map<String, OnlinePlayerSummary> playersById = const <String, OnlinePlayerSummary>{}, this.errorMessage, this.actionErrorMessage}): _openGames = openGames,_myWaitingGames = myWaitingGames,_playersById = playersById;
+  const _OnlineLobbyState({this.isLoading = false, this.isActionLoading = false,  List<OnlineGame> openGames = const <OnlineGame>[],  List<OnlineGame> myWaitingGames = const <OnlineGame>[],  List<OnlineGame> myActiveGames = const <OnlineGame>[],  Map<String, OnlinePlayerSummary> playersById = const <String, OnlinePlayerSummary>{}, this.errorMessage, this.actionErrorMessage}): _openGames = openGames,_myWaitingGames = myWaitingGames,_myActiveGames = myActiveGames,_playersById = playersById;
   
 
 @override@JsonKey() final  bool isLoading;
@@ -235,6 +236,13 @@ class _OnlineLobbyState implements OnlineLobbyState {
   if (_myWaitingGames is EqualUnmodifiableListView) return _myWaitingGames;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableListView(_myWaitingGames);
+}
+
+ final  List<OnlineGame> _myActiveGames;
+@override@JsonKey() List<OnlineGame> get myActiveGames {
+  if (_myActiveGames is EqualUnmodifiableListView) return _myActiveGames;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_myActiveGames);
 }
 
  final  Map<String, OnlinePlayerSummary> _playersById;
@@ -257,18 +265,18 @@ _$OnlineLobbyStateCopyWith<_OnlineLobbyState> get copyWith => __$OnlineLobbyStat
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _OnlineLobbyState&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.isActionLoading, isActionLoading) || other.isActionLoading == isActionLoading)&&const DeepCollectionEquality().equals(other.openGames, _openGames)&&const DeepCollectionEquality().equals(other.myWaitingGames, _myWaitingGames)&&const DeepCollectionEquality().equals(other.playersById, _playersById)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.actionErrorMessage, actionErrorMessage) || other.actionErrorMessage == actionErrorMessage));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _OnlineLobbyState&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.isActionLoading, isActionLoading) || other.isActionLoading == isActionLoading)&&const DeepCollectionEquality().equals(other.openGames, _openGames)&&const DeepCollectionEquality().equals(other.myWaitingGames, _myWaitingGames)&&const DeepCollectionEquality().equals(other.myActiveGames, _myActiveGames)&&const DeepCollectionEquality().equals(other.playersById, _playersById)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.actionErrorMessage, actionErrorMessage) || other.actionErrorMessage == actionErrorMessage));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,isLoading,isActionLoading,const DeepCollectionEquality().hash(_openGames),const DeepCollectionEquality().hash(_myWaitingGames),const DeepCollectionEquality().hash(_playersById),errorMessage,actionErrorMessage);
+    return Object.hash(runtimeType,isLoading,isActionLoading,const DeepCollectionEquality().hash(_openGames),const DeepCollectionEquality().hash(_myWaitingGames),const DeepCollectionEquality().hash(_myActiveGames),const DeepCollectionEquality().hash(_playersById),errorMessage,actionErrorMessage);
 }
 
 @override
 String toString() {
-    return 'OnlineLobbyState(isLoading: $isLoading, isActionLoading: $isActionLoading, openGames: $openGames, myWaitingGames: $myWaitingGames, playersById: $playersById, errorMessage: $errorMessage, actionErrorMessage: $actionErrorMessage)';
+    return 'OnlineLobbyState(isLoading: $isLoading, isActionLoading: $isActionLoading, openGames: $openGames, myWaitingGames: $myWaitingGames, myActiveGames: $myActiveGames, playersById: $playersById, errorMessage: $errorMessage, actionErrorMessage: $actionErrorMessage)';
 }
 
 
@@ -279,7 +287,7 @@ abstract mixin class _$OnlineLobbyStateCopyWith<$Res> implements $OnlineLobbySta
   factory _$OnlineLobbyStateCopyWith(_OnlineLobbyState value, $Res Function(_OnlineLobbyState) _then) = __$OnlineLobbyStateCopyWithImpl;
 @override @useResult
 $Res call({
- bool isLoading, bool isActionLoading, List<OnlineGame> openGames, List<OnlineGame> myWaitingGames, Map<String, OnlinePlayerSummary> playersById, String? errorMessage, String? actionErrorMessage
+ bool isLoading, bool isActionLoading, List<OnlineGame> openGames, List<OnlineGame> myWaitingGames, List<OnlineGame> myActiveGames, Map<String, OnlinePlayerSummary> playersById, String? errorMessage, String? actionErrorMessage
 });
 
 
@@ -296,12 +304,13 @@ class __$OnlineLobbyStateCopyWithImpl<$Res>
 
 /// Create a copy of OnlineLobbyState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? isLoading = null,Object? isActionLoading = null,Object? openGames = null,Object? myWaitingGames = null,Object? playersById = null,Object? errorMessage = freezed,Object? actionErrorMessage = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? isLoading = null,Object? isActionLoading = null,Object? openGames = null,Object? myWaitingGames = null,Object? myActiveGames = null,Object? playersById = null,Object? errorMessage = freezed,Object? actionErrorMessage = freezed,}) {
   return _then(_OnlineLobbyState(
 isLoading: null == isLoading ? _self.isLoading : isLoading // ignore: cast_nullable_to_non_nullable
 as bool,isActionLoading: null == isActionLoading ? _self.isActionLoading : isActionLoading // ignore: cast_nullable_to_non_nullable
 as bool,openGames: null == openGames ? _self._openGames : openGames // ignore: cast_nullable_to_non_nullable
 as List<OnlineGame>,myWaitingGames: null == myWaitingGames ? _self._myWaitingGames : myWaitingGames // ignore: cast_nullable_to_non_nullable
+as List<OnlineGame>,myActiveGames: null == myActiveGames ? _self._myActiveGames : myActiveGames // ignore: cast_nullable_to_non_nullable
 as List<OnlineGame>,playersById: null == playersById ? _self._playersById : playersById // ignore: cast_nullable_to_non_nullable
 as Map<String, OnlinePlayerSummary>,errorMessage: freezed == errorMessage ? _self.errorMessage : errorMessage // ignore: cast_nullable_to_non_nullable
 as String?,actionErrorMessage: freezed == actionErrorMessage ? _self.actionErrorMessage : actionErrorMessage // ignore: cast_nullable_to_non_nullable

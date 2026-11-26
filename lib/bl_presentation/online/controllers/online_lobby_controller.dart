@@ -126,6 +126,7 @@ class OnlineLobbyController extends AutoDisposeNotifier<OnlineLobbyState>
     );
     try {
       final games = await _repository.getWaitingGames();
+      final myActiveGames = await _repository.getMyActiveGames();
       final userId = ref.read(currentUserProvider)?.id;
       final hostIds = games
           .map((game) => game.whiteId ?? game.blackId)
@@ -154,6 +155,7 @@ class OnlineLobbyController extends AutoDisposeNotifier<OnlineLobbyState>
         isLoading: false,
         openGames: openGames,
         myWaitingGames: myWaitingGames,
+        myActiveGames: myActiveGames,
         playersById: players,
       );
     } on OnlineGameRepositoryFailure catch (failure) {
@@ -176,6 +178,12 @@ class OnlineLobbyController extends AutoDisposeNotifier<OnlineLobbyState>
     required int incrementSeconds,
   }) async {
     if (state.isActionLoading) return null;
+    if (state.myWaitingGames.isNotEmpty) {
+      state = state.copyWith(
+        actionErrorMessage: 'You already have a waiting game.',
+      );
+      return null;
+    }
     state = state.copyWith(isActionLoading: true, actionErrorMessage: null);
     try {
       final gameId = await _repository.createGame(
@@ -201,13 +209,18 @@ class OnlineLobbyController extends AutoDisposeNotifier<OnlineLobbyState>
     return null;
   }
 
-  Future<bool> joinGame(String gameId) async {
-    if (state.isActionLoading) return false;
+  Future<OnlineGame?> joinGame(String gameId) async {
+    if (state.isActionLoading) return null;
     state = state.copyWith(isActionLoading: true, actionErrorMessage: null);
-    var succeeded = false;
+    OnlineGame? joinedGame;
     try {
-      await _repository.joinGame(gameId);
-      succeeded = true;
+      joinedGame = await _repository.joinGame(gameId);
+      if (!joinedGame.hasOpponent ||
+          joinedGame.status != OnlineGameStatus.active) {
+        throw const OnlineGameRepositoryFailure(
+          message: 'This game is not available.',
+        );
+      }
     } on OnlineGameRepositoryFailure catch (failure) {
       if (!_disposed) {
         state = state.copyWith(actionErrorMessage: failure.message);
@@ -219,10 +232,10 @@ class OnlineLobbyController extends AutoDisposeNotifier<OnlineLobbyState>
         );
       }
     } finally {
-      await refresh(preserveActionError: !succeeded);
+      await refresh(preserveActionError: joinedGame == null);
       if (!_disposed) state = state.copyWith(isActionLoading: false);
     }
-    return succeeded;
+    return joinedGame;
   }
 
   Future<bool> cancelGame(String gameId) async {

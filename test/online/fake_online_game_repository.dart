@@ -64,6 +64,15 @@ class FakeOnlineGameRepository implements OnlineGameRepository {
   }
 
   @override
+  Future<List<OnlineGame>> getMyActiveGames() async => games.values
+      .where(
+        (game) =>
+            game.status == OnlineGameStatus.active &&
+            (game.whiteId == currentUserId || game.blackId == currentUserId),
+      )
+      .toList();
+
+  @override
   Future<Map<String, OnlinePlayerSummary>> getPlayersByIds(
     Iterable<String> userIds,
   ) async {
@@ -81,6 +90,27 @@ class FakeOnlineGameRepository implements OnlineGameRepository {
     final game = games[gameId];
     if (game == null) {
       throw const OnlineGameRepositoryFailure(message: 'Missing game.');
+    }
+    if (!game.hasOpponent && currentUserId != null) {
+      final active = game.whiteId == null
+          ? game.copyWith(
+              whiteId: currentUserId,
+              status: OnlineGameStatus.active,
+              startedAt: DateTime.utc(2026),
+              whiteMs: game.baseSeconds * 1000,
+              blackMs: game.baseSeconds * 1000,
+              lastMoveAt: DateTime.utc(2026),
+            )
+          : game.copyWith(
+              blackId: currentUserId,
+              status: OnlineGameStatus.active,
+              startedAt: DateTime.utc(2026),
+              whiteMs: game.baseSeconds * 1000,
+              blackMs: game.baseSeconds * 1000,
+              lastMoveAt: DateTime.utc(2026),
+            );
+      games[gameId] = active;
+      return active;
     }
     return game;
   }
@@ -139,10 +169,15 @@ class FakeOnlineGameRepository implements OnlineGameRepository {
   }
 
   @override
-  Future<void> joinGame(String gameId) async {
+  Future<OnlineGame> joinGame(String gameId) async {
     joinGameCalls++;
     final failure = joinGameFailure;
     if (failure != null) throw failure;
+    final game = games[gameId];
+    if (game == null) {
+      throw const OnlineGameRepositoryFailure(message: 'Missing game.');
+    }
+    return game;
   }
 
   @override
