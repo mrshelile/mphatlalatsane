@@ -70,7 +70,7 @@ android {
             } else if (hasPropertiesSigning) {
                 keyAlias = keystoreProperties["keyAlias"] as String
                 keyPassword = keystoreProperties["keyPassword"] as String
-                storeFile = file(keystoreProperties["storeFile"] as String)
+                storeFile = rootProject.file(keystoreProperties["storeFile"] as String)
                 storePassword = keystoreProperties["storePassword"] as String
             }
         }
@@ -96,14 +96,13 @@ android {
     }
 
     buildTypes {
-        getByName("release") {
+    getByName("release") {
             signingConfig = signingConfigs.getByName("release")
-            isMinifyEnabled = true
-            proguardFiles(
-                getDefaultProguardFile("proguard-android.txt"),
-                "proguard-rules.pro"
-            )
+
+            isMinifyEnabled = false
+            isShrinkResources = false
         }
+
         getByName("debug") {
             signingConfig = signingConfigs.getByName("debug")
         }
