@@ -18,5 +18,6 @@ abstract class GameRecord with _$GameRecord {
     required List<String> moves,
     required DateTime playedAt,
     required int timeControlSeconds,
+    String? onlineGameId,
   }) = _GameRecord;
 }

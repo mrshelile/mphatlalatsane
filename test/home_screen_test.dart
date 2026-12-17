@@ -86,4 +86,44 @@ void main() {
 
     expect(find.text('Online lobby route'), findsOneWidget);
   });
+
+  testWidgets('demo wallet entry is locked for beta testing', (tester) async {
+    final router = GoRouter(
+      initialLocation: AppRoutes.home,
+      routes: [
+        GoRoute(path: AppRoutes.home, builder: (_, _) => const HomeScreen()),
+        GoRoute(
+          path: AppRoutes.wallet,
+          builder: (_, _) => const Scaffold(body: Text('Wallet route')),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp.router(
+          locale: const Locale('en'),
+          theme: MphTheme.light(),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final walletLabel = find.text(
+      lookupAppLocalizations(const Locale('en')).wallet,
+    );
+    await tester.ensureVisible(walletLabel);
+    await tester.pumpAndSettle();
+    final walletTile = find.ancestor(
+      of: walletLabel,
+      matching: find.byType(InkWell),
+    );
+
+    expect(tester.widget<InkWell>(walletTile.first).onTap, isNull);
+    expect(find.byIcon(Icons.lock_outline_rounded), findsWidgets);
+  });
 }

@@ -16,18 +16,32 @@ class IsarGameRepository implements GameRepository {
   final Isar _isar;
 
   @override
-  Future<void> saveGame(GameRecord r) => _isar.writeTxn(
-    () => _isar.gameRecordCollections.put(
-      GameRecordCollection()
-        ..whiteName = r.whiteName
-        ..blackName = r.blackName
-        ..result = r.result
-        ..outcome = r.outcome
-        ..moves = r.moves
-        ..playedAt = r.playedAt
-        ..timeControlSeconds = r.timeControlSeconds,
-    ),
-  );
+  Future<void> saveGame(GameRecord r) => _isar.writeTxn(() async {
+    final collection = _isar.gameRecordCollections;
+    Id? existingId;
+    if (r.onlineGameId != null) {
+      final records = await collection.where().findAll();
+      for (final record in records) {
+        if (record.onlineGameId == r.onlineGameId) {
+          existingId = record.id;
+          break;
+        }
+      }
+    }
+
+    final storedRecord = GameRecordCollection()
+      ..whiteName = r.whiteName
+      ..blackName = r.blackName
+      ..result = r.result
+      ..outcome = r.outcome
+      ..moves = r.moves
+      ..playedAt = r.playedAt
+      ..timeControlSeconds = r.timeControlSeconds
+      ..onlineGameId = r.onlineGameId;
+    final id = r.id ?? existingId;
+    if (id != null) storedRecord.id = id;
+    await collection.put(storedRecord);
+  });
 
   @override
   Stream<List<GameRecord>> watchGames({int limit = 20}) => _isar
@@ -48,6 +62,7 @@ class IsarGameRepository implements GameRepository {
                 moves: c.moves,
                 playedAt: c.playedAt,
                 timeControlSeconds: c.timeControlSeconds,
+                onlineGameId: c.onlineGameId,
               ),
             )
             .toList(),

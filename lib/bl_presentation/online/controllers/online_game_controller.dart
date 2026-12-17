@@ -24,14 +24,21 @@ onlineGameControllerProvider = NotifierProvider.autoDispose
 class OnlineGameController
     extends AutoDisposeFamilyNotifier<OnlineGameState, String>
     with WidgetsBindingObserver {
+  static const _connectionGracePeriod = Duration(seconds: 30);
+
   late String _gameId;
   Timer? _clockTimer;
+  Timer? _connectionTimer;
+  DateTime? _connectionDeadline;
   OnlineGameWatch? _watch;
   StreamSubscription<void>? _changesSubscription;
   StreamSubscription<OnlineGameConnectionStatus>? _statusSubscription;
   bool _disposed = false;
   bool _actionInFlight = false;
   bool _reconnecting = false;
+  bool _connectionAvailable = true;
+  bool _automaticResignationPending = false;
+  bool _automaticResignationInFlight = false;
   Future<bool>? _refreshFuture;
   bool _refreshQueued = false;
   bool _preserveErrorQueued = false;
@@ -47,6 +54,7 @@ class OnlineGameController
     ref.onDispose(() {
       _disposed = true;
       _clockTimer?.cancel();
+      _connectionTimer?.cancel();
       WidgetsBinding.instance.removeObserver(this);
       unawaited(_cancelWatch());
     });
@@ -69,11 +77,20 @@ class OnlineGameController
   }
 
   void _onConnectionStatus(OnlineGameConnectionStatus status) {
-    if (status == OnlineGameConnectionStatus.subscribed ||
-        _disposed ||
-        _reconnecting) {
+    if (_disposed) {
       return;
     }
+    if (status == OnlineGameConnectionStatus.subscribed) {
+      _connectionAvailable = true;
+      if (!_automaticResignationPending) _clearConnectionCountdown();
+      if (!_reconnecting && _automaticResignationPending) {
+        unawaited(_attemptAutomaticResignation());
+      }
+      return;
+    }
+    _connectionAvailable = false;
+    _startConnectionCountdown();
+    if (_reconnecting) return;
     unawaited(_reconnect());
   }
 
@@ -95,6 +112,64 @@ class OnlineGameController
       state = state.copyWith(phase: _phaseFor(state.game!.status));
     }
     _reconnecting = false;
+    if (_connectionAvailable && _automaticResignationPending) {
+      unawaited(_attemptAutomaticResignation());
+    }
+  }
+
+  void _startConnectionCountdown() {
+    if (state.game?.status != OnlineGameStatus.active ||
+        _connectionDeadline != null) {
+      return;
+    }
+    _connectionDeadline = ref
+        .read(onlineNowProvider)()
+        .add(_connectionGracePeriod);
+    _setConnectionCountdown(_connectionGracePeriod.inSeconds);
+    _connectionTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (_disposed || _connectionAvailable) return;
+      final remaining = _connectionDeadline!
+          .difference(ref.read(onlineNowProvider)())
+          .inSeconds;
+      _setConnectionCountdown(remaining < 0 ? 0 : remaining);
+      if (remaining <= 0) {
+        _connectionTimer?.cancel();
+        _connectionTimer = null;
+        _automaticResignationPending = true;
+        unawaited(_attemptAutomaticResignation());
+      }
+    });
+  }
+
+  void _setConnectionCountdown(int? seconds) {
+    if (_disposed) return;
+    ref.read(connectionCountdownProvider(_gameId).notifier).state = seconds;
+  }
+
+  void _clearConnectionCountdown() {
+    _connectionTimer?.cancel();
+    _connectionTimer = null;
+    _connectionDeadline = null;
+    _setConnectionCountdown(null);
+  }
+
+  Future<void> _attemptAutomaticResignation() async {
+    if (_disposed ||
+        !_automaticResignationPending ||
+        _automaticResignationInFlight ||
+        _reconnecting ||
+        !_connectionAvailable ||
+        state.game?.status != OnlineGameStatus.active) {
+      return;
+    }
+    _automaticResignationInFlight = true;
+    final resigned = await _runGameAction(_repository.resign);
+    _automaticResignationInFlight = false;
+    if (_disposed) return;
+    if (resigned || state.game?.status != OnlineGameStatus.active) {
+      _automaticResignationPending = false;
+      _clearConnectionCountdown();
+    }
   }
 
   Future<bool> refresh() async {
@@ -179,6 +254,11 @@ class OnlineGameController
         errorMessage: preserveError ? state.errorMessage : null,
       );
       _syncClockTicker(game.status);
+      if (game.status == OnlineGameStatus.finished) {
+        _automaticResignationPending = false;
+        _clearConnectionCountdown();
+        await _persistFinishedGame(game, merged.moves, repository);
+      }
       return true;
     } on OnlineGameRepositoryFailure catch (failure) {
       if (!_disposed) {
@@ -196,6 +276,55 @@ class OnlineGameController
         );
       }
       return false;
+    }
+  }
+
+  Future<void> _persistFinishedGame(
+    OnlineGame game,
+    List<OnlineGameMove> moves,
+    OnlineGameRepository onlineRepository,
+  ) async {
+    try {
+      final historyRepository = ref.read(gameRepositoryProvider);
+      final result = switch (game.result) {
+        OnlineGameResult.white => '1-0',
+        OnlineGameResult.black => '0-1',
+        OnlineGameResult.draw => '1/2-1/2',
+        null => throw const OnlineGameRepositoryFailure(
+          message: 'The finished game has no result.',
+        ),
+      };
+      final playerIds = <String>{
+        if (game.whiteId != null) game.whiteId!,
+        if (game.blackId != null) game.blackId!,
+      };
+      final players = await onlineRepository.getPlayersByIds(playerIds);
+      await historyRepository.saveGame(
+        GameRecord(
+          onlineGameId: game.id,
+          whiteName:
+              players[game.whiteId]?.displayName ??
+              players[game.whiteId]?.username ??
+              'White',
+          blackName:
+              players[game.blackId]?.displayName ??
+              players[game.blackId]?.username ??
+              'Black',
+          result: result,
+          outcome: game.termination ?? 'finished',
+          moves: moves.map((move) => move.san).toList(),
+          playedAt: game.finishedAt ?? game.startedAt ?? game.createdAt,
+          timeControlSeconds: game.baseSeconds,
+        ),
+      );
+    } on Exception {
+      if (!_disposed) {
+        state = state.copyWith(
+          errorMessage:
+              state.errorMessage ??
+              'The game finished, but could not be saved to local history.',
+        );
+      }
     }
   }
 
@@ -255,6 +384,9 @@ class OnlineGameController
     } finally {
       _actionInFlight = false;
       if (!_disposed) state = state.copyWith(isActionInFlight: false);
+      if (_automaticResignationPending && !_automaticResignationInFlight) {
+        unawaited(_attemptAutomaticResignation());
+      }
     }
   }
 
@@ -379,14 +511,16 @@ class OnlineGameController
     if (_disposed) return;
     final game = state.game;
     if (game == null || game.status != OnlineGameStatus.active) return;
-    state = state.copyWith(
-      clock: calculateOnlineClock(
-        game: game,
-        serverTimeOffset: _repository.serverTimeOffset,
-        localNow: ref.read(onlineNowProvider)(),
-        userId: ref.read(currentUserProvider)?.id,
-      ),
+    final clock = calculateOnlineClock(
+      game: game,
+      serverTimeOffset: _repository.serverTimeOffset,
+      localNow: ref.read(onlineNowProvider)(),
+      userId: ref.read(currentUserProvider)?.id,
     );
+    state = state.copyWith(clock: clock);
+    if (clock.canClaimTimeout && !_actionInFlight) {
+      unawaited(claimTimeout());
+    }
   }
 
   @override

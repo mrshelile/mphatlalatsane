@@ -40,6 +40,31 @@ void main() {
       expect(authRedirect(signedInUser, false, '/auth/register'), '/home');
     });
 
+    testWidgets('signed-in users are sent from login to home', (tester) async {
+      final router = GoRouter(
+        initialLocation: AppRoutes.authLogin,
+        redirect: (_, state) =>
+            authRedirect(signedInUser, false, state.uri.toString()),
+        routes: [
+          GoRoute(
+            path: AppRoutes.authLogin,
+            builder: (_, _) => const Scaffold(body: Text('Sign in screen')),
+          ),
+          GoRoute(
+            path: AppRoutes.home,
+            builder: (_, _) => const Scaffold(body: Text('Home screen')),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Home screen'), findsOneWidget);
+      expect(find.text('Sign in screen'), findsNothing);
+    });
+
     testWidgets('signed-out profile edit route redirects to sign in', (
       tester,
     ) async {

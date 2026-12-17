@@ -12,6 +12,7 @@ import 'package:mphatlalatsane/bl_presentation/online/controllers/online_lobby_c
 import 'package:mphatlalatsane/bl_presentation/online/controllers/online_providers.dart';
 
 import '../auth/fake_auth_repository.dart';
+import 'fake_game_history_repository.dart';
 import 'fake_online_game_repository.dart';
 
 const _startingFen = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
@@ -172,6 +173,51 @@ void main() {
   });
 
   group('OnlineGameController', () {
+    test('persists finished online games once in local history', () async {
+      final auth = _auth();
+      final history = FakeGameHistoryRepository();
+      final repository = _activeRepository()
+        ..players['user-1'] = _player('user-1', 'white_host')
+        ..players['user-2'] = _player('user-2', 'black_host');
+      final container = _container(repository, auth, history: history);
+      final subscription = container.listen(
+        onlineGameControllerProvider('game-1'),
+        (_, _) {},
+      );
+      addTearDown(() async {
+        subscription.close();
+        container.dispose();
+        await auth.dispose();
+      });
+      await _waitUntil(
+        () =>
+            container.read(onlineGameControllerProvider('game-1')).phase ==
+            OnlineGamePhase.active,
+      );
+
+      repository.games['game-1'] = repository.games['game-1']!.copyWith(
+        status: OnlineGameStatus.finished,
+        result: OnlineGameResult.draw,
+        termination: 'agreement',
+        finishedAt: DateTime.utc(2026, 11, 25, 12, 1),
+      );
+      repository.emitGameChange('game-1');
+      await _waitUntil(() => history.records.length == 1);
+      repository.emitGameChange('game-1');
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+
+      expect(history.records, hasLength(1));
+      expect(history.records.single.onlineGameId, 'game-1');
+      expect(history.records.single.whiteName, 'white_host');
+      expect(history.records.single.blackName, 'black_host');
+      expect(history.records.single.result, '1/2-1/2');
+      expect(history.records.single.outcome, 'agreement');
+      expect(
+        history.records.single.playedAt,
+        DateTime.utc(2026, 11, 25, 12, 1),
+      );
+    });
+
     test(
       'loads before subscribing and transitions waiting to active',
       () async {
@@ -542,6 +588,60 @@ void main() {
       },
     );
 
+    test(
+      'a prolonged connection loss ends the game after reconnecting',
+      () async {
+        final auth = _auth();
+        var fakeNow = DateTime.utc(2026, 11, 25, 12);
+        final repository = _activeRepository();
+        final container = _container(repository, auth, now: () => fakeNow);
+        final subscription = container.listen(
+          onlineGameControllerProvider('game-1'),
+          (_, _) {},
+        );
+        final countdownSubscription = container.listen(
+          connectionCountdownProvider('game-1'),
+          (_, _) {},
+        );
+        addTearDown(() async {
+          subscription.close();
+          countdownSubscription.close();
+          container.dispose();
+          await auth.dispose();
+        });
+        await _waitUntil(
+          () =>
+              container.read(onlineGameControllerProvider('game-1')).phase ==
+              OnlineGamePhase.active,
+        );
+
+        repository.emitGameChange(
+          'game-1',
+          status: OnlineGameConnectionStatus.channelError,
+        );
+        expect(container.read(connectionCountdownProvider('game-1')), 30);
+        await _waitUntil(() => repository.gameWatchCount('game-1') == 2);
+
+        fakeNow = fakeNow.add(const Duration(seconds: 31));
+        await Future<void>.delayed(const Duration(milliseconds: 1100));
+        expect(container.read(connectionCountdownProvider('game-1')), 0);
+        expect(repository.resignCalls, 0);
+
+        repository.emitGameChange(
+          'game-1',
+          status: OnlineGameConnectionStatus.subscribed,
+        );
+        await _waitUntil(
+          () =>
+              container.read(onlineGameControllerProvider('game-1')).phase ==
+              OnlineGamePhase.finished,
+        );
+
+        expect(repository.resignCalls, 1);
+        expect(container.read(connectionCountdownProvider('game-1')), isNull);
+      },
+    );
+
     test('app resume refetches game and moves', () async {
       final auth = _auth();
       final repository = _activeRepository();
@@ -570,52 +670,63 @@ void main() {
       expect(repository.getMovesCalls, greaterThan(1));
     });
 
-    test('clock ticker only updates display and never ends the game', () async {
-      final auth = _auth();
-      var fakeNow = DateTime.utc(2026, 11, 25, 12);
-      final repository = FakeOnlineGameRepository(
-        games: {
-          'game-1': _game(
-            id: 'game-1',
-            whiteId: 'user-1',
-            blackId: 'user-2',
-            status: OnlineGameStatus.active,
-            ply: 0,
-            fen: _startingFen,
-          ).copyWith(whiteMs: 1000, lastMoveAt: fakeNow),
-        },
-      );
-      final container = _container(repository, auth, now: () => fakeNow);
-      final subscription = container.listen(
-        onlineGameControllerProvider('game-1'),
-        (_, _) {},
-      );
-      addTearDown(() async {
-        subscription.close();
-        container.dispose();
-        await auth.dispose();
-      });
-      await _waitUntil(
-        () =>
-            container.read(onlineGameControllerProvider('game-1')).phase ==
-            OnlineGamePhase.active,
-      );
-      expect(
-        container.read(onlineGameControllerProvider('game-1')).clock?.whiteMs,
-        1000,
-      );
+    test(
+      'automatically claims timeout when the opponent clock reaches zero',
+      () async {
+        final auth = _auth(userId: 'user-2');
+        var fakeNow = DateTime.utc(2026, 11, 25, 12);
+        final repository = FakeOnlineGameRepository(
+          games: {
+            'game-1': _game(
+              id: 'game-1',
+              whiteId: 'user-1',
+              blackId: 'user-2',
+              status: OnlineGameStatus.active,
+              ply: 0,
+              fen: _startingFen,
+            ).copyWith(whiteMs: 1000, lastMoveAt: fakeNow),
+          },
+          currentUserId: 'user-2',
+        );
+        final container = _container(repository, auth, now: () => fakeNow);
+        final subscription = container.listen(
+          onlineGameControllerProvider('game-1'),
+          (_, _) {},
+        );
+        addTearDown(() async {
+          subscription.close();
+          container.dispose();
+          await auth.dispose();
+        });
+        await _waitUntil(
+          () =>
+              container.read(onlineGameControllerProvider('game-1')).phase ==
+              OnlineGamePhase.active,
+        );
+        expect(
+          container.read(onlineGameControllerProvider('game-1')).clock?.whiteMs,
+          1000,
+        );
 
-      fakeNow = fakeNow.add(const Duration(seconds: 1));
-      container
-          .read(onlineGameControllerProvider('game-1').notifier)
-          .refreshClockDisplay();
-      final state = container.read(onlineGameControllerProvider('game-1'));
+        fakeNow = fakeNow.add(const Duration(seconds: 1));
+        container
+            .read(onlineGameControllerProvider('game-1').notifier)
+            .refreshClockDisplay();
+        await _waitUntil(() => repository.claimTimeoutCalls == 1);
+        await _waitUntil(
+          () =>
+              container.read(onlineGameControllerProvider('game-1')).phase ==
+              OnlineGamePhase.finished,
+        );
+        final state = container.read(onlineGameControllerProvider('game-1'));
 
-      expect(state.clock?.whiteMs, 0);
-      expect(state.clock?.moverTimeExpired, isTrue);
-      expect(state.phase, OnlineGamePhase.active);
-      expect(repository.submitMoveCalls, 0);
-    });
+        expect(state.clock?.whiteMs, 0);
+        expect(state.phase, OnlineGamePhase.finished);
+        expect(state.game?.termination, 'timeout');
+        expect(repository.claimTimeoutCalls, 1);
+        expect(repository.submitMoveCalls, 0);
+      },
+    );
 
     test('disposing cancels the game watch', () async {
       final auth = _auth();
@@ -639,9 +750,13 @@ ProviderContainer _container(
   FakeOnlineGameRepository repository,
   FakeAuthRepository auth, {
   DateTime Function()? now,
+  FakeGameHistoryRepository? history,
 }) => ProviderContainer(
   overrides: [
     onlineGameRepositoryProvider.overrideWithValue(repository),
+    gameRepositoryProvider.overrideWithValue(
+      history ?? FakeGameHistoryRepository(),
+    ),
     authRepositoryProvider.overrideWithValue(auth),
     onlineNowProvider.overrideWithValue(
       now ?? () => DateTime.utc(2026, 11, 25, 12),

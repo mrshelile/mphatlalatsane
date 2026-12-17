@@ -10,6 +10,7 @@ import 'package:mphatlalatsane/bl_presentation/auth/controllers/auth_controller.
 import 'package:mphatlalatsane/bl_presentation/online/controllers/online_providers.dart';
 import 'package:mphatlalatsane/bl_presentation/online/views/online_game_screen.dart';
 
+import 'fake_game_history_repository.dart';
 import 'fake_online_game_repository.dart';
 
 void main() {
@@ -81,6 +82,28 @@ void main() {
     expect(_buttonFor(tester, 'Offer draw').onPressed, isNotNull);
     expect(_buttonFor(tester, 'Resign').onPressed, isNotNull);
   });
+
+  testWidgets('successful resignation navigates to Home', (tester) async {
+    final repository = FakeOnlineGameRepository(
+      games: {'game-1': _activeGame()},
+      currentUserId: 'white-player',
+    );
+    final router = _router();
+    addTearDown(router.dispose);
+
+    await _pumpGame(tester, router, repository, userId: 'white-player');
+    await _pumpUntil(tester, () => find.text('Resign').evaluate().isNotEmpty);
+    await tester.tap(find.text('Resign'));
+    await tester.pump();
+    await tester.tap(find.text('Resign and leave'));
+    await _pumpUntil(
+      tester,
+      () => find.text('Home screen').evaluate().isNotEmpty,
+    );
+
+    expect(find.text('Home screen'), findsOneWidget);
+    expect(repository.resignCalls, 1);
+  });
 }
 
 OutlinedButton _buttonFor(WidgetTester tester, String label) =>
@@ -94,6 +117,10 @@ OutlinedButton _buttonFor(WidgetTester tester, String label) =>
 GoRouter _router() => GoRouter(
   initialLocation: '/online/game/game-1',
   routes: [
+    GoRoute(
+      path: '/home',
+      builder: (_, _) => const Scaffold(body: Text('Home screen')),
+    ),
     GoRoute(
       path: '/online',
       builder: (_, _) => const Scaffold(body: Text('Online lobby')),
@@ -115,6 +142,7 @@ Future<void> _pumpGame(
   ProviderScope(
     overrides: [
       onlineGameRepositoryProvider.overrideWithValue(repository),
+      gameRepositoryProvider.overrideWithValue(FakeGameHistoryRepository()),
       currentUserProvider.overrideWith(
         (_) => AuthUser(id: userId, email: '$userId@example.com'),
       ),

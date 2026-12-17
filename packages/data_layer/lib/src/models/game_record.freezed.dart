@@ -17,7 +17,7 @@ mixin _$GameRecord {
 
  int? get id; String get whiteName; String get blackName;/// '1-0', '0-1' or '1/2-1/2'.
  String get result;/// Name of the engine `GameOutcome` (checkmate, timeout, ...).
- String get outcome; List<String> get moves; DateTime get playedAt; int get timeControlSeconds;
+ String get outcome; List<String> get moves; DateTime get playedAt; int get timeControlSeconds; String? get onlineGameId;
 /// Create a copy of GameRecord
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -29,20 +29,20 @@ $GameRecordCopyWith<GameRecord> get copyWith => _$GameRecordCopyWithImpl<GameRec
 @override
 bool operator ==(Object other) {
   final _this = this as GameRecord;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is GameRecord&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.whiteName, _this.whiteName) || other.whiteName == _this.whiteName)&&(identical(other.blackName, _this.blackName) || other.blackName == _this.blackName)&&(identical(other.result, _this.result) || other.result == _this.result)&&(identical(other.outcome, _this.outcome) || other.outcome == _this.outcome)&&const DeepCollectionEquality().equals(other.moves, _this.moves)&&(identical(other.playedAt, _this.playedAt) || other.playedAt == _this.playedAt)&&(identical(other.timeControlSeconds, _this.timeControlSeconds) || other.timeControlSeconds == _this.timeControlSeconds));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is GameRecord&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.whiteName, _this.whiteName) || other.whiteName == _this.whiteName)&&(identical(other.blackName, _this.blackName) || other.blackName == _this.blackName)&&(identical(other.result, _this.result) || other.result == _this.result)&&(identical(other.outcome, _this.outcome) || other.outcome == _this.outcome)&&const DeepCollectionEquality().equals(other.moves, _this.moves)&&(identical(other.playedAt, _this.playedAt) || other.playedAt == _this.playedAt)&&(identical(other.timeControlSeconds, _this.timeControlSeconds) || other.timeControlSeconds == _this.timeControlSeconds)&&(identical(other.onlineGameId, _this.onlineGameId) || other.onlineGameId == _this.onlineGameId));
 }
 
 
 @override
 int get hashCode {
   final _this = this as GameRecord;
-  return Object.hash(runtimeType,_this.id,_this.whiteName,_this.blackName,_this.result,_this.outcome,const DeepCollectionEquality().hash(_this.moves),_this.playedAt,_this.timeControlSeconds);
+  return Object.hash(runtimeType,_this.id,_this.whiteName,_this.blackName,_this.result,_this.outcome,const DeepCollectionEquality().hash(_this.moves),_this.playedAt,_this.timeControlSeconds,_this.onlineGameId);
 }
 
 @override
 String toString() {
   final _this = this as GameRecord;
-  return 'GameRecord(id: ${_this.id}, whiteName: ${_this.whiteName}, blackName: ${_this.blackName}, result: ${_this.result}, outcome: ${_this.outcome}, moves: ${_this.moves}, playedAt: ${_this.playedAt}, timeControlSeconds: ${_this.timeControlSeconds})';
+  return 'GameRecord(id: ${_this.id}, whiteName: ${_this.whiteName}, blackName: ${_this.blackName}, result: ${_this.result}, outcome: ${_this.outcome}, moves: ${_this.moves}, playedAt: ${_this.playedAt}, timeControlSeconds: ${_this.timeControlSeconds}, onlineGameId: ${_this.onlineGameId})';
 }
 
 
@@ -53,7 +53,7 @@ abstract mixin class $GameRecordCopyWith<$Res>  {
   factory $GameRecordCopyWith(GameRecord value, $Res Function(GameRecord) _then) = _$GameRecordCopyWithImpl;
 @useResult
 $Res call({
- int? id, String whiteName, String blackName, String result, String outcome, List<String> moves, DateTime playedAt, int timeControlSeconds
+ int? id, String whiteName, String blackName, String result, String outcome, List<String> moves, DateTime playedAt, int timeControlSeconds, String? onlineGameId
 });
 
 
@@ -70,7 +70,7 @@ class _$GameRecordCopyWithImpl<$Res>
 
 /// Create a copy of GameRecord
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? whiteName = null,Object? blackName = null,Object? result = null,Object? outcome = null,Object? moves = null,Object? playedAt = null,Object? timeControlSeconds = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? whiteName = null,Object? blackName = null,Object? result = null,Object? outcome = null,Object? moves = null,Object? playedAt = null,Object? timeControlSeconds = null,Object? onlineGameId = freezed,}) {
   return _then(GameRecord(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int?,whiteName: null == whiteName ? _self.whiteName : whiteName // ignore: cast_nullable_to_non_nullable
@@ -80,7 +80,8 @@ as String,outcome: null == outcome ? _self.outcome : outcome // ignore: cast_nul
 as String,moves: null == moves ? _self.moves : moves // ignore: cast_nullable_to_non_nullable
 as List<String>,playedAt: null == playedAt ? _self.playedAt : playedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,timeControlSeconds: null == timeControlSeconds ? _self.timeControlSeconds : timeControlSeconds // ignore: cast_nullable_to_non_nullable
-as int,
+as int,onlineGameId: freezed == onlineGameId ? _self.onlineGameId : onlineGameId // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -165,10 +166,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? id,  String whiteName,  String blackName,  String result,  String outcome,  List<String> moves,  DateTime playedAt,  int timeControlSeconds)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? id,  String whiteName,  String blackName,  String result,  String outcome,  List<String> moves,  DateTime playedAt,  int timeControlSeconds,  String? onlineGameId)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _GameRecord() when $default != null:
-return $default(_that.id,_that.whiteName,_that.blackName,_that.result,_that.outcome,_that.moves,_that.playedAt,_that.timeControlSeconds);case _:
+return $default(_that.id,_that.whiteName,_that.blackName,_that.result,_that.outcome,_that.moves,_that.playedAt,_that.timeControlSeconds,_that.onlineGameId);case _:
   return orElse();
 
 }
@@ -186,10 +187,10 @@ return $default(_that.id,_that.whiteName,_that.blackName,_that.result,_that.outc
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? id,  String whiteName,  String blackName,  String result,  String outcome,  List<String> moves,  DateTime playedAt,  int timeControlSeconds)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? id,  String whiteName,  String blackName,  String result,  String outcome,  List<String> moves,  DateTime playedAt,  int timeControlSeconds,  String? onlineGameId)  $default,) {final _that = this;
 switch (_that) {
 case _GameRecord():
-return $default(_that.id,_that.whiteName,_that.blackName,_that.result,_that.outcome,_that.moves,_that.playedAt,_that.timeControlSeconds);case _:
+return $default(_that.id,_that.whiteName,_that.blackName,_that.result,_that.outcome,_that.moves,_that.playedAt,_that.timeControlSeconds,_that.onlineGameId);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -206,10 +207,10 @@ return $default(_that.id,_that.whiteName,_that.blackName,_that.result,_that.outc
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? id,  String whiteName,  String blackName,  String result,  String outcome,  List<String> moves,  DateTime playedAt,  int timeControlSeconds)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? id,  String whiteName,  String blackName,  String result,  String outcome,  List<String> moves,  DateTime playedAt,  int timeControlSeconds,  String? onlineGameId)?  $default,) {final _that = this;
 switch (_that) {
 case _GameRecord() when $default != null:
-return $default(_that.id,_that.whiteName,_that.blackName,_that.result,_that.outcome,_that.moves,_that.playedAt,_that.timeControlSeconds);case _:
+return $default(_that.id,_that.whiteName,_that.blackName,_that.result,_that.outcome,_that.moves,_that.playedAt,_that.timeControlSeconds,_that.onlineGameId);case _:
   return null;
 
 }
@@ -221,7 +222,7 @@ return $default(_that.id,_that.whiteName,_that.blackName,_that.result,_that.outc
 
 
 class _GameRecord implements GameRecord {
-  const _GameRecord({this.id, required this.whiteName, required this.blackName, required this.result, required this.outcome, required  List<String> moves, required this.playedAt, required this.timeControlSeconds}): _moves = moves;
+  const _GameRecord({this.id, required this.whiteName, required this.blackName, required this.result, required this.outcome, required  List<String> moves, required this.playedAt, required this.timeControlSeconds, this.onlineGameId}): _moves = moves;
   
 
 @override final  int? id;
@@ -240,6 +241,7 @@ class _GameRecord implements GameRecord {
 
 @override final  DateTime playedAt;
 @override final  int timeControlSeconds;
+@override final  String? onlineGameId;
 
 /// Create a copy of GameRecord
 /// with the given fields replaced by the non-null parameter values.
@@ -251,18 +253,18 @@ _$GameRecordCopyWith<_GameRecord> get copyWith => __$GameRecordCopyWithImpl<_Gam
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _GameRecord&&(identical(other.id, id) || other.id == id)&&(identical(other.whiteName, whiteName) || other.whiteName == whiteName)&&(identical(other.blackName, blackName) || other.blackName == blackName)&&(identical(other.result, result) || other.result == result)&&(identical(other.outcome, outcome) || other.outcome == outcome)&&const DeepCollectionEquality().equals(other.moves, _moves)&&(identical(other.playedAt, playedAt) || other.playedAt == playedAt)&&(identical(other.timeControlSeconds, timeControlSeconds) || other.timeControlSeconds == timeControlSeconds));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _GameRecord&&(identical(other.id, id) || other.id == id)&&(identical(other.whiteName, whiteName) || other.whiteName == whiteName)&&(identical(other.blackName, blackName) || other.blackName == blackName)&&(identical(other.result, result) || other.result == result)&&(identical(other.outcome, outcome) || other.outcome == outcome)&&const DeepCollectionEquality().equals(other.moves, _moves)&&(identical(other.playedAt, playedAt) || other.playedAt == playedAt)&&(identical(other.timeControlSeconds, timeControlSeconds) || other.timeControlSeconds == timeControlSeconds)&&(identical(other.onlineGameId, onlineGameId) || other.onlineGameId == onlineGameId));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,whiteName,blackName,result,outcome,const DeepCollectionEquality().hash(_moves),playedAt,timeControlSeconds);
+    return Object.hash(runtimeType,id,whiteName,blackName,result,outcome,const DeepCollectionEquality().hash(_moves),playedAt,timeControlSeconds,onlineGameId);
 }
 
 @override
 String toString() {
-    return 'GameRecord(id: $id, whiteName: $whiteName, blackName: $blackName, result: $result, outcome: $outcome, moves: $moves, playedAt: $playedAt, timeControlSeconds: $timeControlSeconds)';
+    return 'GameRecord(id: $id, whiteName: $whiteName, blackName: $blackName, result: $result, outcome: $outcome, moves: $moves, playedAt: $playedAt, timeControlSeconds: $timeControlSeconds, onlineGameId: $onlineGameId)';
 }
 
 
@@ -273,7 +275,7 @@ abstract mixin class _$GameRecordCopyWith<$Res> implements $GameRecordCopyWith<$
   factory _$GameRecordCopyWith(_GameRecord value, $Res Function(_GameRecord) _then) = __$GameRecordCopyWithImpl;
 @override @useResult
 $Res call({
- int? id, String whiteName, String blackName, String result, String outcome, List<String> moves, DateTime playedAt, int timeControlSeconds
+ int? id, String whiteName, String blackName, String result, String outcome, List<String> moves, DateTime playedAt, int timeControlSeconds, String? onlineGameId
 });
 
 
@@ -290,7 +292,7 @@ class __$GameRecordCopyWithImpl<$Res>
 
 /// Create a copy of GameRecord
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = freezed,Object? whiteName = null,Object? blackName = null,Object? result = null,Object? outcome = null,Object? moves = null,Object? playedAt = null,Object? timeControlSeconds = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = freezed,Object? whiteName = null,Object? blackName = null,Object? result = null,Object? outcome = null,Object? moves = null,Object? playedAt = null,Object? timeControlSeconds = null,Object? onlineGameId = freezed,}) {
   return _then(_GameRecord(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int?,whiteName: null == whiteName ? _self.whiteName : whiteName // ignore: cast_nullable_to_non_nullable
@@ -300,7 +302,8 @@ as String,outcome: null == outcome ? _self.outcome : outcome // ignore: cast_nul
 as String,moves: null == moves ? _self._moves : moves // ignore: cast_nullable_to_non_nullable
 as List<String>,playedAt: null == playedAt ? _self.playedAt : playedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,timeControlSeconds: null == timeControlSeconds ? _self.timeControlSeconds : timeControlSeconds // ignore: cast_nullable_to_non_nullable
-as int,
+as int,onlineGameId: freezed == onlineGameId ? _self.onlineGameId : onlineGameId // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

@@ -32,14 +32,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     if (!_formKey.currentState!.validate()) {
       return;
     }
-    await AsyncValue.guard(
-      () => ref
+    await AsyncValue.guard(() async {
+      await ref
           .read(authControllerProvider.notifier)
           .signIn(
             email: _emailController.text.trim(),
             password: _passwordController.text,
-          ),
-    );
+          );
+      if (mounted) context.go(AppRoutes.home);
+    });
   }
 
   @override

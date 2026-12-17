@@ -58,6 +58,9 @@ class _OnlineGameScreenState extends ConsumerState<OnlineGameScreen> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(onlineGameControllerProvider(widget.gameId));
+    final connectionCountdown = ref.watch(
+      connectionCountdownProvider(widget.gameId),
+    );
     final game = state.game;
     final userId = ref.watch(currentUserProvider)?.id;
 
@@ -75,7 +78,7 @@ class _OnlineGameScreenState extends ConsumerState<OnlineGameScreen> {
             onPressed: () => unawaited(_handleBack(context)),
           ),
         ),
-        body: _body(context, state, game, userId),
+        body: _body(context, state, game, userId, connectionCountdown),
       ),
     );
   }
@@ -85,6 +88,7 @@ class _OnlineGameScreenState extends ConsumerState<OnlineGameScreen> {
     OnlineGameState state,
     OnlineGame? game,
     String? userId,
+    int? connectionCountdown,
   ) {
     if (state.phase == OnlineGamePhase.loading) {
       return const SizedBox.expand();
@@ -154,6 +158,19 @@ class _OnlineGameScreenState extends ConsumerState<OnlineGameScreen> {
                   '${myColor == null ? '' : '  |  You: ${myColor.name}'}',
                   textAlign: TextAlign.center,
                 ),
+                if (connectionCountdown != null) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    connectionCountdown == 0
+                        ? 'Connection lost. Auto-resigning when reconnected.'
+                        : 'Connection unstable. Auto-resigning in '
+                              '$connectionCountdown seconds.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                ],
                 if (state.drawOffer case final drawOffer?) ...[
                   const SizedBox(height: 8),
                   _drawOfferControls(context, state, drawOffer, userId, game),
@@ -177,7 +194,9 @@ class _OnlineGameScreenState extends ConsumerState<OnlineGameScreen> {
                         rotateBlackPieces: flipBoard,
                         flipBoard: flipBoard,
                         inputEnabled:
+                            state.phase == OnlineGamePhase.active &&
                             game.status == OnlineGameStatus.active &&
+                            clock?.moverTimeExpired != true &&
                             myColor != null &&
                             ((myColor == OnlineGameColor.white &&
                                     position.turn == PieceColor.white) ||
@@ -206,6 +225,7 @@ class _OnlineGameScreenState extends ConsumerState<OnlineGameScreen> {
                       child: OutlinedButton.icon(
                         onPressed:
                             state.isActionInFlight ||
+                                state.phase != OnlineGamePhase.active ||
                                 game.status != OnlineGameStatus.active ||
                                 state.drawOffer?.status ==
                                     OnlineDrawOfferStatus.pending
@@ -220,6 +240,7 @@ class _OnlineGameScreenState extends ConsumerState<OnlineGameScreen> {
                       child: OutlinedButton.icon(
                         onPressed:
                             state.isActionInFlight ||
+                                state.phase != OnlineGamePhase.active ||
                                 game.status != OnlineGameStatus.active
                             ? null
                             : () => unawaited(_handleBack(context)),
@@ -263,13 +284,15 @@ class _OnlineGameScreenState extends ConsumerState<OnlineGameScreen> {
         children: [
           const Expanded(child: Text('Your opponent offers a draw.')),
           TextButton(
-            onPressed: state.isActionInFlight
+            onPressed:
+                state.isActionInFlight || state.phase != OnlineGamePhase.active
                 ? null
                 : () => unawaited(_respondToDraw(accept: false)),
             child: const Text('Decline'),
           ),
           FilledButton(
-            onPressed: state.isActionInFlight
+            onPressed:
+                state.isActionInFlight || state.phase != OnlineGamePhase.active
                 ? null
                 : () => unawaited(_respondToDraw(accept: true)),
             child: const Text('Accept'),
@@ -399,7 +422,7 @@ class _OnlineGameScreenState extends ConsumerState<OnlineGameScreen> {
       }
 
       if (gameState.game?.status != OnlineGameStatus.active) {
-        context.go('/online');
+        context.go('/home');
         return;
       }
       if (gameState.phase != OnlineGamePhase.active) {
@@ -448,7 +471,7 @@ class _OnlineGameScreenState extends ConsumerState<OnlineGameScreen> {
       _showMessage(context, message ?? 'The game could not be resigned.');
       return;
     }
-    if (context.mounted) context.go('/online');
+    if (context.mounted) context.go('/home');
   }
 
   void _showMessage(BuildContext context, String message) {

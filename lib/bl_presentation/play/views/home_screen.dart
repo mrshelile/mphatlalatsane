@@ -262,8 +262,9 @@ class HomeScreen extends ConsumerWidget {
                   _QuickTile(
                     icon: Icons.account_balance_wallet_outlined,
                     label: l10n.wallet,
-                    status: l10n.balanceAndCards,
+                    status: l10n.walletDemoOnly,
                     accent: palette.ochre,
+                    locked: true,
                     onTap: () => context.push(AppRoutes.wallet),
                   ),
                   _QuickTile(
@@ -416,19 +417,21 @@ class _QuickTile extends StatelessWidget {
     required this.status,
     required this.accent,
     required this.onTap,
+    this.locked = false,
   });
 
   final IconData icon;
   final String label;
   final String status;
   final Color accent;
+  final bool locked;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) => Material(
     color: Theme.of(context).colorScheme.surface.withValues(alpha: 0),
     child: InkWell(
-      onTap: onTap,
+      onTap: locked ? null : onTap,
       borderRadius: BorderRadius.circular(16),
       child: MphCard(
         radius: 16,
@@ -447,21 +450,32 @@ class _QuickTile extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    accent.withValues(alpha: .18),
-                    accent.withValues(alpha: .06),
-                  ],
+            Row(
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        accent.withValues(alpha: .18),
+                        accent.withValues(alpha: .06),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(11),
+                  ),
+                  child: Icon(icon, size: 20, color: accent),
                 ),
-                borderRadius: BorderRadius.circular(11),
-              ),
-              child: Icon(icon, size: 20, color: accent),
+                const Spacer(),
+                if (locked)
+                  Icon(
+                    Icons.lock_outline_rounded,
+                    size: 18,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+              ],
             ),
             const Spacer(),
             Text(

@@ -12,4 +12,5 @@ class GameRecordCollection {
   late List<String> moves;
   late DateTime playedAt;
   late int timeControlSeconds;
+  String? onlineGameId;
 }

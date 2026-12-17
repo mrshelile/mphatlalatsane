@@ -7,3 +7,6 @@ final Provider<OnlineGameRepository> onlineGameRepositoryProvider =
 
 final Provider<DateTime Function()> onlineNowProvider =
     Provider<DateTime Function()>((ref) => DateTime.now);
+
+final AutoDisposeStateProviderFamily<int?, String> connectionCountdownProvider =
+    StateProvider.autoDispose.family<int?, String>((ref, _) => null);

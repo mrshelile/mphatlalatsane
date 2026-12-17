@@ -220,9 +220,22 @@ class FakeOnlineGameRepository implements OnlineGameRepository {
     resignCalls++;
     final completer = resignCompleter;
     if (completer != null) return await completer.future;
-    return const OnlineGameActionResult(
+    final game = games[gameId];
+    final color = currentUserId == null ? null : game?.colorOf(currentUserId!);
+    final result = color == OnlineGameColor.black
+        ? OnlineGameResult.white
+        : OnlineGameResult.black;
+    if (game != null) {
+      games[gameId] = game.copyWith(
+        status: OnlineGameStatus.finished,
+        result: result,
+        termination: 'resignation',
+        finishedAt: DateTime.utc(2026),
+      );
+    }
+    return OnlineGameActionResult(
       status: OnlineGameStatus.finished,
-      result: OnlineGameResult.black,
+      result: result,
       termination: 'resignation',
     );
   }
@@ -232,9 +245,23 @@ class FakeOnlineGameRepository implements OnlineGameRepository {
     claimTimeoutCalls++;
     final completer = claimTimeoutCompleter;
     if (completer != null) return await completer.future;
-    return const OnlineGameActionResult(
+    final game = games[gameId];
+    final result = game?.turn == OnlineGameTurn.white
+        ? OnlineGameResult.black
+        : OnlineGameResult.white;
+    if (game != null) {
+      games[gameId] = game.copyWith(
+        status: OnlineGameStatus.finished,
+        result: result,
+        termination: 'timeout',
+        finishedAt: DateTime.utc(2026),
+        whiteMs: game.turn == OnlineGameTurn.white ? 0 : game.whiteMs,
+        blackMs: game.turn == OnlineGameTurn.black ? 0 : game.blackMs,
+      );
+    }
+    return OnlineGameActionResult(
       status: OnlineGameStatus.finished,
-      result: OnlineGameResult.black,
+      result: result,
       termination: 'timeout',
     );
   }
@@ -352,6 +379,7 @@ class _FakeWatch {
       changes: changes.stream,
       connectionStatus: statuses.stream,
       onCancel: () async {
+        isCancelled = true;
         await changes.close();
         await statuses.close();
         onCancel();
@@ -366,8 +394,13 @@ class _FakeWatch {
   final StreamController<OnlineGameConnectionStatus> statuses =
       StreamController<OnlineGameConnectionStatus>.broadcast(sync: true);
   late final OnlineGameWatch value;
+  bool isCancelled = false;
 
-  void emitChange() => changes.add(null);
+  void emitChange() {
+    if (!isCancelled) changes.add(null);
+  }
 
-  void emitStatus(OnlineGameConnectionStatus status) => statuses.add(status);
+  void emitStatus(OnlineGameConnectionStatus status) {
+    if (!isCancelled) statuses.add(status);
+  }
 }

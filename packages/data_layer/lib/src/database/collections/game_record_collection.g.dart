@@ -14,7 +14,7 @@ extension GetGameRecordCollectionCollection on Isar {
       this.collection();
 }
 
-const CollectionSchema<GameRecordCollection> GameRecordCollectionSchema = CollectionSchema(
+const GameRecordCollectionSchema = CollectionSchema(
   name: r'GameRecordCollection',
   id: -416901037234782110,
   properties: {
@@ -24,20 +24,25 @@ const CollectionSchema<GameRecordCollection> GameRecordCollectionSchema = Collec
       type: IsarType.string,
     ),
     r'moves': PropertySchema(id: 1, name: r'moves', type: IsarType.stringList),
-    r'outcome': PropertySchema(id: 2, name: r'outcome', type: IsarType.string),
+    r'onlineGameId': PropertySchema(
+      id: 2,
+      name: r'onlineGameId',
+      type: IsarType.string,
+    ),
+    r'outcome': PropertySchema(id: 3, name: r'outcome', type: IsarType.string),
     r'playedAt': PropertySchema(
-      id: 3,
+      id: 4,
       name: r'playedAt',
       type: IsarType.dateTime,
     ),
-    r'result': PropertySchema(id: 4, name: r'result', type: IsarType.string),
+    r'result': PropertySchema(id: 5, name: r'result', type: IsarType.string),
     r'timeControlSeconds': PropertySchema(
-      id: 5,
+      id: 6,
       name: r'timeControlSeconds',
       type: IsarType.long,
     ),
     r'whiteName': PropertySchema(
-      id: 6,
+      id: 7,
       name: r'whiteName',
       type: IsarType.string,
     ),
@@ -72,6 +77,12 @@ int _gameRecordCollectionEstimateSize(
       bytesCount += value.length * 3;
     }
   }
+  {
+    final value = object.onlineGameId;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
   bytesCount += 3 + object.outcome.length * 3;
   bytesCount += 3 + object.result.length * 3;
   bytesCount += 3 + object.whiteName.length * 3;
@@ -86,11 +97,12 @@ void _gameRecordCollectionSerialize(
 ) {
   writer.writeString(offsets[0], object.blackName);
   writer.writeStringList(offsets[1], object.moves);
-  writer.writeString(offsets[2], object.outcome);
-  writer.writeDateTime(offsets[3], object.playedAt);
-  writer.writeString(offsets[4], object.result);
-  writer.writeLong(offsets[5], object.timeControlSeconds);
-  writer.writeString(offsets[6], object.whiteName);
+  writer.writeString(offsets[2], object.onlineGameId);
+  writer.writeString(offsets[3], object.outcome);
+  writer.writeDateTime(offsets[4], object.playedAt);
+  writer.writeString(offsets[5], object.result);
+  writer.writeLong(offsets[6], object.timeControlSeconds);
+  writer.writeString(offsets[7], object.whiteName);
 }
 
 GameRecordCollection _gameRecordCollectionDeserialize(
@@ -103,11 +115,12 @@ GameRecordCollection _gameRecordCollectionDeserialize(
   object.blackName = reader.readString(offsets[0]);
   object.id = id;
   object.moves = reader.readStringList(offsets[1]) ?? [];
-  object.outcome = reader.readString(offsets[2]);
-  object.playedAt = reader.readDateTime(offsets[3]);
-  object.result = reader.readString(offsets[4]);
-  object.timeControlSeconds = reader.readLong(offsets[5]);
-  object.whiteName = reader.readString(offsets[6]);
+  object.onlineGameId = reader.readStringOrNull(offsets[2]);
+  object.outcome = reader.readString(offsets[3]);
+  object.playedAt = reader.readDateTime(offsets[4]);
+  object.result = reader.readString(offsets[5]);
+  object.timeControlSeconds = reader.readLong(offsets[6]);
+  object.whiteName = reader.readString(offsets[7]);
   return object;
 }
 
@@ -123,14 +136,16 @@ P _gameRecordCollectionDeserializeProp<P>(
     case 1:
       return (reader.readStringList(offset) ?? []) as P;
     case 2:
-      return (reader.readString(offset)) as P;
+      return (reader.readStringOrNull(offset)) as P;
     case 3:
-      return (reader.readDateTime(offset)) as P;
-    case 4:
       return (reader.readString(offset)) as P;
+    case 4:
+      return (reader.readDateTime(offset)) as P;
     case 5:
-      return (reader.readLong(offset)) as P;
+      return (reader.readString(offset)) as P;
     case 6:
+      return (reader.readLong(offset)) as P;
+    case 7:
       return (reader.readString(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -748,6 +763,213 @@ extension GameRecordCollectionQueryFilter
         includeLower,
         upper,
         includeUpper,
+      );
+    });
+  }
+
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  onlineGameIdIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'onlineGameId'),
+      );
+    });
+  }
+
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  onlineGameIdIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'onlineGameId'),
+      );
+    });
+  }
+
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  onlineGameIdEqualTo(String? value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'onlineGameId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  onlineGameIdGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'onlineGameId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  onlineGameIdLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'onlineGameId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  onlineGameIdBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'onlineGameId',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  onlineGameIdStartsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'onlineGameId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  onlineGameIdEndsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'onlineGameId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  onlineGameIdContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'onlineGameId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  onlineGameIdMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'onlineGameId',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  onlineGameIdIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'onlineGameId', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<
+    GameRecordCollection,
+    GameRecordCollection,
+    QAfterFilterCondition
+  >
+  onlineGameIdIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'onlineGameId', value: ''),
       );
     });
   }
@@ -1471,6 +1693,20 @@ extension GameRecordCollectionQuerySortBy
   }
 
   QueryBuilder<GameRecordCollection, GameRecordCollection, QAfterSortBy>
+  sortByOnlineGameId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'onlineGameId', Sort.asc);
+    });
+  }
+
+  QueryBuilder<GameRecordCollection, GameRecordCollection, QAfterSortBy>
+  sortByOnlineGameIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'onlineGameId', Sort.desc);
+    });
+  }
+
+  QueryBuilder<GameRecordCollection, GameRecordCollection, QAfterSortBy>
   sortByOutcome() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'outcome', Sort.asc);
@@ -1572,6 +1808,20 @@ extension GameRecordCollectionQuerySortThenBy
   }
 
   QueryBuilder<GameRecordCollection, GameRecordCollection, QAfterSortBy>
+  thenByOnlineGameId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'onlineGameId', Sort.asc);
+    });
+  }
+
+  QueryBuilder<GameRecordCollection, GameRecordCollection, QAfterSortBy>
+  thenByOnlineGameIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'onlineGameId', Sort.desc);
+    });
+  }
+
+  QueryBuilder<GameRecordCollection, GameRecordCollection, QAfterSortBy>
   thenByOutcome() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'outcome', Sort.asc);
@@ -1659,6 +1909,13 @@ extension GameRecordCollectionQueryWhereDistinct
   }
 
   QueryBuilder<GameRecordCollection, GameRecordCollection, QDistinct>
+  distinctByOnlineGameId({bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'onlineGameId', caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<GameRecordCollection, GameRecordCollection, QDistinct>
   distinctByOutcome({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'outcome', caseSensitive: caseSensitive);
@@ -1718,6 +1975,13 @@ extension GameRecordCollectionQueryProperty
   movesProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'moves');
+    });
+  }
+
+  QueryBuilder<GameRecordCollection, String?, QQueryOperations>
+  onlineGameIdProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'onlineGameId');
     });
   }
 
