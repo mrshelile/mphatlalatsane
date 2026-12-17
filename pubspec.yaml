@@ -39,10 +39,19 @@ dev_dependencies:
   very_good_analysis: ^11.0.0
   build_runner: ^2.17.1
   freezed: ^4.0.3
-
+  flutter_launcher_icons: 0.14.4
 flutter:
   generate: true
   uses-material-design: true
   assets:
     - assets/images/
     - assets/chess/pieces/
+    - shorebird.yaml
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/images/logo_mark.png"
+  min_sdk_android: 23
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: "assets/images/logo_mark.png"
