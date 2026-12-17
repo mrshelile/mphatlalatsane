@@ -1,6 +1,6 @@
 class SupabaseConfig {
   static const url = 'https://zmlxactotfpbzhihohmc.supabase.co';
-  static const publishableKey = 'sb_secret_IHj6wqeI95bgczrZey5LvA_Cly7I2hO';
+  static const publishableKey = 'sb_publishable_cpZORsIXfXBr1o0EniC-8A_7hy4s6Ac';
   
  
   static void ensureConfigured() {
